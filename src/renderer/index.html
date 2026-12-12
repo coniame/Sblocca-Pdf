@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:"
+    />
+    <title>Sblocca PDF</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <!-- Sfumature dell'illustrazione dello scassinatore. -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <defs>
+    <radialGradient id="crSkin" cx="0.42" cy="0.4" r="0.7"><stop offset="0" stop-color="#F6CDB8"></stop><stop offset="0.65" stop-color="#EBB39C"></stop><stop offset="1" stop-color="#D38F79"></stop></radialGradient>
+    <radialGradient id="crHand" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#F8D2BF"></stop><stop offset="0.7" stop-color="#EBB09A"></stop><stop offset="1" stop-color="#CF8C76"></stop></radialGradient>
+    <linearGradient id="crSweater" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4E5B6E"></stop><stop offset="0.6" stop-color="#3B4757"></stop><stop offset="1" stop-color="#2B3542"></stop></linearGradient>
+    <linearGradient id="crCap" x1="0" y1="0" x2="1" y2="0.7"><stop offset="0" stop-color="#6E5A4A"></stop><stop offset="0.6" stop-color="#57463A"></stop><stop offset="1" stop-color="#3E3129"></stop></linearGradient>
+    <linearGradient id="crSafe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA0A8"></stop><stop offset="0.5" stop-color="#6C7D86"></stop><stop offset="1" stop-color="#4C5A61"></stop></linearGradient>
+    <linearGradient id="crDoor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A4B3BA"></stop><stop offset="0.55" stop-color="#83949C"></stop><stop offset="1" stop-color="#63737A"></stop></linearGradient>
+    <linearGradient id="crSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F7"></stop><stop offset="0.5" stop-color="#B9C1C6"></stop><stop offset="1" stop-color="#7D878D"></stop></linearGradient>
+    <radialGradient id="crDialFace" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#3E474C"></stop><stop offset="1" stop-color="#1F2528"></stop></radialGradient>
+    <linearGradient id="crBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D27A"></stop><stop offset="0.6" stop-color="#C99A2E"></stop><stop offset="1" stop-color="#8E6A1C"></stop></linearGradient>
+      </defs>
+    </svg>
+    <a class="skip-link" href="#pick-files">Vai alla scelta degli statuti</a>
+
+    <header class="masthead">
+      <h1 class="masthead-title">Sblocca PDF</h1>
+      <p class="masthead-tagline">Ogni cassaforte ha la sua combinazione <span class="masthead-author">Programma di Pasquale Barone</span></p>
+      <button type="button" id="help-btn" class="btn btn-secondary btn-small masthead-help" aria-haspopup="dialog" aria-keyshortcuts="F1">
+        Aiuto
+      </button>
+    </header>
+
+    <dialog id="help" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 id="help-title" class="help-title">Come si sblocca</h2>
+        <button type="button" id="help-close" class="btn btn-secondary btn-small">Chiudi</button>
+      </div>
+      <div class="help-body">
+        <section>
+          <h3>1. Porta lo statuto</h3>
+          <p>
+            Trascina uno o più PDF scaricati dal Registro Imprese nel riquadro a sinistra, oppure premi
+            <strong>Scegli PDF</strong>. Il programma li sblocca subito: se la copia era vietata, lo scassinatore apre
+            la cassaforte e il testo compare nell’anteprima.
+          </p>
+        </section>
+        <section>
+          <h3>2. PDF sbloccato</h3>
+          <p>
+            <strong>Salva PDF sbloccato</strong> salva una copia identica del PDF senza il divieto di copia e di stampa.
+            Ti propone la cartella dello statuto e il nome <q>… - sbloccato.pdf</q>; l’originale non viene toccato. Con
+            più statuti in elenco, <strong>Salva tutti sbloccati</strong> li salva tutti accanto ai loro originali.
+          </p>
+        </section>
+        <section>
+          <h3>3. Testo pulito</h3>
+          <p>
+            Sotto vedi il testo già pronto: senza la fascia del Registro Imprese in testa e in fondo alle pagine, con le
+            righe ricucite in paragrafi, le parole spezzate a fine riga riunite e la numerazione degli articoli
+            conservata. <strong>Copia tutto</strong> lo mette negli appunti, pronto da incollare nell’atto; puoi anche
+            salvarlo in Word (con i titoli degli articoli in grassetto) o in un file di testo. Con
+            <strong>Togli righe vuote</strong> il testo resta compatto, senza righe vuote tra gli articoli.
+          </p>
+        </section>
+        <section>
+          <h3>4. Cosa togliere</h3>
+          <ul>
+            <li><strong>Copertina</strong>: la prima pagina con dati anagrafici e indice.</li>
+            <li><strong>Annotazioni a margine</strong>: ad esempio <q>All. "A" alla raccolta n. …</q>.</li>
+            <li><strong>Attestazione finale</strong>: bollo e conformità della copia informatica.</li>
+          </ul>
+          <p>La fascia del Registro Imprese si toglie sempre.</p>
+        </section>
+        <section>
+          <h3>Casi particolari</h3>
+          <ul>
+            <li><strong>Serve la password</strong>: il PDF non si apre senza; non si può sbloccare.</li>
+            <li>
+              <strong>Scansione</strong>: il PDF contiene solo le immagini delle pagine. Lo sblocco funziona, ma il
+              testo va riconosciuto con l’OCR (Ricerca Atti lo fa con «Leggi i PDF scansionati»).
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h3>Tasti utili</h3>
+          <ul>
+            <li><kbd>Ctrl</kbd> + <kbd>O</kbd> sceglie i PDF.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Maiusc</kbd> + <kbd>C</kbd> copia il testo pulito.</li>
+            <li><kbd>F1</kbd> apre questo aiuto.</li>
+          </ul>
+        </section>
+      </div>
+    </dialog>
+
+    <div class="layout">
+      <aside class="sources panel" aria-labelledby="sources-title">
+        <h2 id="sources-title" class="section-title">Statuti</h2>
+        <div id="dropzone" class="dropzone">
+          <p class="dropzone-hint">Trascina qui gli statuti in PDF</p>
+          <div class="dropzone-actions">
+            <button type="button" id="pick-files" class="btn btn-secondary btn-small" aria-keyshortcuts="Control+O">
+              Scegli PDF
+            </button>
+          </div>
+        </div>
+
+        <ul id="file-list" class="file-list" aria-label="Statuti aggiunti"></ul>
+        <p id="files-empty" class="sources-empty">Nessuno statuto aggiunto.</p>
+
+        <div id="batch" class="batch" hidden>
+          <button type="button" id="unlock-all" class="btn btn-ghost btn-small">Salva tutti sbloccati</button>
+          <p class="option-help">Salva la copia sbloccata di ogni PDF accanto al suo originale.</p>
+          <p id="batch-feedback" class="batch-feedback" role="status"></p>
+        </div>
+
+        <fieldset class="clean-options">
+          <legend class="section-title">Pulizia del testo</legend>
+          <label class="check">
+            <input type="checkbox" id="opt-cover" checked />
+            <span>Togli la copertina</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="opt-margin" checked />
+            <span>Togli le annotazioni a margine</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="opt-cert" checked />
+            <span>Togli l’attestazione finale</span>
+          </label>
+          <p class="option-help">
+            La fascia del Registro Imprese si toglie sempre e le righe vengono ricucite in paragrafi.
+          </p>
+        </fieldset>
+      </aside>
+
+      <main class="workspace">
+        <section id="doc-card" class="doc-card panel" aria-labelledby="doc-name" hidden>
+          <div class="doc-head">
+            <div class="doc-title">
+              <h2 id="doc-name" class="doc-name"></h2>
+              <p id="doc-path" class="doc-path"></p>
+            </div>
+            <div class="doc-chips">
+              <span id="doc-status" class="chip"></span>
+              <span id="doc-pages" class="chip chip-plain"></span>
+            </div>
+          </div>
+          <p id="doc-diagnosis" class="doc-diagnosis"></p>
+
+          <div class="actions">
+            <section class="action" aria-labelledby="action-unlock-title">
+              <h3 id="action-unlock-title" class="action-title">PDF sbloccato</h3>
+              <p class="action-help">Il PDF è già sbloccato: salvane una copia identica, senza divieto di copia e di stampa.</p>
+              <div class="action-buttons">
+                <button type="button" id="unlock-btn" class="btn btn-primary">Salva PDF sbloccato</button>
+              </div>
+            </section>
+            <section class="action" aria-labelledby="action-text-title">
+              <h3 id="action-text-title" class="action-title">Testo pulito</h3>
+              <p class="action-help">Pronto da incollare nell’atto, oppure da salvare.</p>
+              <div class="action-buttons">
+                <button type="button" id="copy-btn" class="btn btn-primary btn-yellow" aria-keyshortcuts="Control+Shift+C">
+                  Copia tutto
+                </button>
+                <button type="button" id="save-docx-btn" class="btn btn-secondary btn-small">Salva in Word…</button>
+                <button type="button" id="save-txt-btn" class="btn btn-ghost btn-small">Salva in testo…</button>
+              </div>
+            </section>
+          </div>
+
+          <div id="feedback" class="feedback" role="status" hidden>
+            <p id="feedback-text" class="feedback-text"></p>
+            <div id="feedback-actions" class="feedback-actions" hidden>
+              <button type="button" id="feedback-open" class="btn btn-ghost btn-small">Apri</button>
+              <button type="button" id="feedback-reveal" class="btn btn-ghost btn-small">Mostra nella cartella</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="case">
+          <div class="case-files">
+            <div id="empty-state" class="empty-state">
+              <p class="empty-title">Porta uno statuto scaricato dal Registro Imprese.</p>
+              <p>
+                Trascinalo nel riquadro a sinistra o premi «Scegli PDF». Potrai salvarne una copia sbloccata oppure
+                copiarne il testo già ripulito dalla fascia del Registro, con gli articoli numerati.
+              </p>
+            </div>
+
+            <div id="skeleton" class="skeleton" hidden aria-hidden="true">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+            </div>
+
+            <article id="preview" class="preview" aria-labelledby="preview-title" hidden>
+              <header class="preview-head">
+                <h2 id="preview-title" class="section-title">Anteprima del testo pulito</h2>
+                <button type="button" id="compact-btn" class="btn btn-ghost btn-small toggle" aria-pressed="false">
+                  Togli righe vuote
+                </button>
+                <p id="preview-stats" class="preview-stats"></p>
+              </header>
+              <div id="preview-body" class="preview-body" tabindex="0" aria-label="Testo pulito dello statuto"></div>
+            </article>
+          </div>
+
+          <div class="inspector" aria-hidden="true">
+            <div class="speech">
+              <div id="inspector-bubble" class="bubble">
+                <p class="bubble-text">Portami uno statuto: la cassaforte la apro io.</p>
+              </div>
+            </div>
+              <svg class="cracker" viewBox="0 0 400 480" focusable="false">
+              <g stroke="#5B3A2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+                <!-- busto con il maglione a righe -->
+                <path d="M0 480 L6 360 Q18 300 86 286 L170 282 Q214 290 226 340 L236 480 Z" fill="url(#crSweater)"></path>
+                <path d="M8 392 Q110 404 230 386 M4 432 Q114 446 234 428" fill="none" stroke="#C9CED6" stroke-width="7" opacity=".55"></path>
+                <path d="M92 286 Q122 312 160 284" fill="#2B3542"></path>
+                <!-- collo -->
+                <path d="M100 250 L98 290 Q126 302 156 288 L150 246 Z" fill="#D9998A"></path>
+                <!-- tubo dello stetoscopio verso l'orecchio nascosto -->
+                <path d="M126 276 C150 262 170 232 168 204" fill="none" stroke="#2F3A44" stroke-width="5"></path>
+              </g>
+            
+              <!-- cassaforte -->
+              <g class="safe" stroke="#2A2F33" stroke-width="3" stroke-linejoin="round">
+                <rect x="182" y="236" width="214" height="260" rx="14" fill="url(#crSafe)"></rect>
+                <path d="M192 246 L386 246" stroke="#C7D2D7" stroke-width="3" opacity=".7"></path>
+                <!-- interno: si vede quando lo sportello si apre -->
+                <g class="safe-inside">
+                  <rect x="198" y="258" width="180" height="232" rx="9" fill="#1E2427"></rect>
+                  <path d="M204 400 L372 400" stroke="#56646B" stroke-width="5"></path>
+                  <g class="rays" stroke="#FFD23F" stroke-width="4" stroke-linecap="round">
+                    <path d="M288 300 L288 278 M250 312 L234 296 M326 312 L342 296 M240 350 L218 350 M336 350 L358 350"></path>
+                  </g>
+                  <g stroke-width="2.2">
+                    <rect x="244" y="326" width="90" height="62" rx="3" fill="#E9E4D6" transform="rotate(-6 289 357)"></rect>
+                    <rect x="240" y="322" width="90" height="62" rx="3" fill="#FFFDF6"></rect>
+                    <path d="M252 336 L316 336 M252 346 L318 346 M252 356 L312 356 M252 366 L300 366" stroke="#8A8F93" stroke-width="2"></path>
+                    <path d="M284 322 L284 384" stroke="#D62839" stroke-width="5"></path>
+                    <circle cx="284" cy="372" r="9" fill="url(#crBrass)"></circle>
+                  </g>
+                  <g fill="url(#crBrass)" stroke-width="2.2">
+                    <path d="M222 470 L230 446 L268 446 L276 470 Z"></path>
+                    <path d="M280 470 L288 446 L326 446 L334 470 Z"></path>
+                    <path d="M252 446 L260 422 L298 422 L306 446 Z"></path>
+                  </g>
+                </g>
+                <g class="door">
+                <rect x="198" y="258" width="180" height="232" rx="9" fill="url(#crDoor)"></rect>
+                <g fill="url(#crSteel)" stroke-width="2"><circle cx="212" cy="272" r="4"></circle><circle cx="364" cy="272" r="4"></circle><circle cx="212" cy="476" r="4"></circle><circle cx="364" cy="476" r="4"></circle></g>
+                <!-- maniglia a leva -->
+                <g fill="url(#crSteel)" stroke-width="2.4">
+                  <rect x="282" y="420" width="66" height="12" rx="6"></rect>
+                  <circle cx="288" cy="426" r="12"></circle>
+                </g>
+                <!-- indice fisso della combinazione -->
+                <path d="M281 297 L295 297 L288 308 Z" fill="#D62839" stroke-width="2"></path>
+                <!-- rotella -->
+                <circle cx="288" cy="352" r="47" fill="url(#crSteel)"></circle>
+                <g class="dial">
+                  <circle cx="288" cy="352" r="39" fill="url(#crDialFace)"></circle>
+                  <g stroke="#E9EEF0">
+                    <line x1="288.0" y1="322.0" x2="288.0" y2="314.0" stroke-width="2.4"></line>
+                    <line x1="293.2" y1="319.4" x2="293.9" y2="314.5" stroke-width="1.3"></line>
+                    <line x1="298.2" y1="320.6" x2="299.7" y2="315.9" stroke-width="1.3"></line>
+                    <line x1="303.0" y1="322.6" x2="305.3" y2="318.1" stroke-width="1.3"></line>
+                    <line x1="307.4" y1="325.3" x2="310.3" y2="321.3" stroke-width="1.3"></line>
+                    <line x1="309.2" y1="330.8" x2="314.9" y2="325.1" stroke-width="2.4"></line>
+                    <line x1="314.7" y1="332.6" x2="318.7" y2="329.7" stroke-width="1.3"></line>
+                    <line x1="317.4" y1="337.0" x2="321.9" y2="334.7" stroke-width="1.3"></line>
+                    <line x1="319.4" y1="341.8" x2="324.1" y2="340.3" stroke-width="1.3"></line>
+                    <line x1="320.6" y1="346.8" x2="325.5" y2="346.1" stroke-width="1.3"></line>
+                    <line x1="318.0" y1="352.0" x2="326.0" y2="352.0" stroke-width="2.4"></line>
+                    <line x1="320.6" y1="357.2" x2="325.5" y2="357.9" stroke-width="1.3"></line>
+                    <line x1="319.4" y1="362.2" x2="324.1" y2="363.7" stroke-width="1.3"></line>
+                    <line x1="317.4" y1="367.0" x2="321.9" y2="369.3" stroke-width="1.3"></line>
+                    <line x1="314.7" y1="371.4" x2="318.7" y2="374.3" stroke-width="1.3"></line>
+                    <line x1="309.2" y1="373.2" x2="314.9" y2="378.9" stroke-width="2.4"></line>
+                    <line x1="307.4" y1="378.7" x2="310.3" y2="382.7" stroke-width="1.3"></line>
+                    <line x1="303.0" y1="381.4" x2="305.3" y2="385.9" stroke-width="1.3"></line>
+                    <line x1="298.2" y1="383.4" x2="299.7" y2="388.1" stroke-width="1.3"></line>
+                    <line x1="293.2" y1="384.6" x2="293.9" y2="389.5" stroke-width="1.3"></line>
+                    <line x1="288.0" y1="382.0" x2="288.0" y2="390.0" stroke-width="2.4"></line>
+                    <line x1="282.8" y1="384.6" x2="282.1" y2="389.5" stroke-width="1.3"></line>
+                    <line x1="277.8" y1="383.4" x2="276.3" y2="388.1" stroke-width="1.3"></line>
+                    <line x1="273.0" y1="381.4" x2="270.7" y2="385.9" stroke-width="1.3"></line>
+                    <line x1="268.6" y1="378.7" x2="265.7" y2="382.7" stroke-width="1.3"></line>
+                    <line x1="266.8" y1="373.2" x2="261.1" y2="378.9" stroke-width="2.4"></line>
+                    <line x1="261.3" y1="371.4" x2="257.3" y2="374.3" stroke-width="1.3"></line>
+                    <line x1="258.6" y1="367.0" x2="254.1" y2="369.3" stroke-width="1.3"></line>
+                    <line x1="256.6" y1="362.2" x2="251.9" y2="363.7" stroke-width="1.3"></line>
+                    <line x1="255.4" y1="357.2" x2="250.5" y2="357.9" stroke-width="1.3"></line>
+                    <line x1="258.0" y1="352.0" x2="250.0" y2="352.0" stroke-width="2.4"></line>
+                    <line x1="255.4" y1="346.8" x2="250.5" y2="346.1" stroke-width="1.3"></line>
+                    <line x1="256.6" y1="341.8" x2="251.9" y2="340.3" stroke-width="1.3"></line>
+                    <line x1="258.6" y1="337.0" x2="254.1" y2="334.7" stroke-width="1.3"></line>
+                    <line x1="261.3" y1="332.6" x2="257.3" y2="329.7" stroke-width="1.3"></line>
+                    <line x1="266.8" y1="330.8" x2="261.1" y2="325.1" stroke-width="2.4"></line>
+                    <line x1="268.6" y1="325.3" x2="265.7" y2="321.3" stroke-width="1.3"></line>
+                    <line x1="273.0" y1="322.6" x2="270.7" y2="318.1" stroke-width="1.3"></line>
+                    <line x1="277.8" y1="320.6" x2="276.3" y2="315.9" stroke-width="1.3"></line>
+                    <line x1="282.8" y1="319.4" x2="282.1" y2="314.5" stroke-width="1.3"></line>
+                  </g>
+                  <circle cx="288" cy="352" r="16" fill="url(#crSteel)" stroke-width="2.4"></circle>
+                  <path d="M288 338 L288 366 M274 352 L302 352" stroke="#7D878D" stroke-width="2"></path>
+                </g>
+                </g>
+                <rect x="374" y="282" width="14" height="36" rx="4" fill="url(#crSteel)" stroke-width="2.4"></rect>
+                <rect x="374" y="420" width="14" height="36" rx="4" fill="url(#crSteel)" stroke-width="2.4"></rect>
+              </g>
+            
+              <!-- onde del clic che arrivano dalla rotella -->
+              <g class="clicks" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round">
+                <path class="click click-1" d="M346 318 Q354 330 348 344"></path>
+                <path class="click click-2" d="M358 308 Q370 330 360 352"></path>
+                <path class="click click-3" d="M370 298 Q386 330 372 360"></path>
+              </g>
+            
+              <g stroke="#5B3A2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+                <g class="arm-steth">
+                <!-- braccio e mano che tengono lo stetoscopio sullo sportello -->
+                <path d="M150 300 Q190 286 222 284 L230 312 Q194 318 160 336 Z" fill="url(#crSweater)"></path>
+                <path d="M150 300 Q190 286 222 284 M160 336 Q194 318 230 312" fill="none" stroke="#2B3542" stroke-width="2"></path>
+                <circle class="chestpiece" cx="246" cy="296" r="14" fill="url(#crSteel)" stroke="#2A2F33" stroke-width="2.6"></circle>
+                <circle cx="246" cy="296" r="7" fill="none" stroke="#7D878D" stroke-width="2"></circle>
+                <path d="M220 282 Q234 274 246 280 Q252 290 244 300 Q240 312 228 316 Q216 314 214 300 Q214 288 220 282 Z" fill="url(#crHand)"></path>
+                <path d="M232 282 Q240 288 236 298 M240 290 Q246 296 240 306" fill="none" stroke-width="1.6"></path>
+                <!-- tubo dello stetoscopio: dalla campana al collo -->
+                <path d="M232 298 C200 300 160 300 126 276" fill="none" stroke="#2F3A44" stroke-width="5"></path>
+                </g>
+            
+                <g class="arm-dial">
+                <!-- braccio e mano che girano la rotella -->
+                <path d="M40 330 Q60 312 92 318 Q170 340 238 356 L232 392 Q150 384 70 372 Q34 362 40 330 Z" fill="url(#crSweater)"></path>
+                <path d="M72 334 Q150 350 236 362" fill="none" stroke="#C9CED6" stroke-width="6" opacity=".5"></path>
+                <path d="M226 352 L244 354 L240 394 L222 392 Z" fill="#C9CED6"></path>
+                <g class="turning-hand">
+                  <path d="M238 352 Q256 340 276 344 Q290 346 292 356 Q292 366 282 372 Q262 390 244 392 Q232 386 236 368 Z" fill="url(#crHand)"></path>
+                  <path d="M268 344 Q284 338 290 346 M272 352 Q288 348 292 356 M270 362 Q286 360 288 368" fill="none" stroke-width="1.8"></path>
+                  <path d="M248 352 Q262 346 270 354" fill="none" stroke-width="1.6"></path>
+                </g>
+                </g>
+              </g>
+            
+              <!-- braccio alzato: esulta quando la cassaforte si apre e saluta prima della chiusura -->
+              <g class="arm-wave" stroke="#5B3A2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M52 334 Q30 292 24 248 Q22 228 40 224 Q58 224 60 242 Q66 282 92 308 Z" fill="url(#crSweater)"></path>
+                <path d="M30 262 Q44 270 58 262" fill="none" stroke="#C9CED6" stroke-width="5" opacity=".55"></path>
+                <g class="wave-forearm">
+                  <path d="M24 240 Q20 200 26 164 L58 162 Q62 200 60 240 Z" fill="url(#crSweater)"></path>
+                  <path d="M26 200 Q42 206 59 200" fill="none" stroke="#C9CED6" stroke-width="5" opacity=".55"></path>
+                  <path d="M25 170 L59 168 L58 154 L26 156 Z" fill="#C9CED6"></path>
+                  <path d="M26 156 Q20 134 24 116 Q26 104 33 106 L36 126 L36 98 Q38 88 45 90 L47 124 L50 92 Q53 84 60 88 L58 126 L63 104 Q67 96 72 102 L68 138 Q74 130 82 134 Q82 148 64 162 Q44 168 28 160 Z" fill="url(#crHand)"></path>
+                  <path d="M36 126 L37 136 M47 124 L48 134 M58 126 L58 136" fill="none" stroke-width="1.6"></path>
+                </g>
+              </g>
+            
+              <g stroke="#5B3A2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+                <!-- testa di tre quarti, girata verso la cassaforte -->
+                <path d="M80 178 C76 140 104 118 140 120 C174 122 196 146 198 178 C200 192 206 204 212 212
+                         C214 218 208 222 200 222 C202 236 196 248 184 256 C168 266 142 268 122 262
+                         C100 254 86 236 82 214 C80 204 80 190 80 178 Z" fill="url(#crSkin)"></path>
+                <!-- orecchio con l'auricolare -->
+                <path d="M84 192 C70 186 64 202 70 214 C74 224 84 226 90 220 Z" fill="url(#crSkin)"></path>
+                <path d="M78 200 Q74 208 80 214" fill="none" stroke-width="1.6"></path>
+                <circle cx="80" cy="207" r="6" fill="#2F3A44" stroke="#1F262C"></circle>
+                <path d="M80 213 C80 236 96 262 126 276" fill="none" stroke="#2F3A44" stroke-width="5"></path>
+                <circle cx="126" cy="276" r="5" fill="url(#crSteel)" stroke="#2A2F33"></circle>
+                <!-- basette e nuca -->
+                <path d="M88 160 C82 176 84 196 90 206 L98 200 C94 186 96 172 100 162 Z" fill="#4A3A30"></path>
+                <g class="face-focus">
+                <!-- occhi chiusi per la concentrazione -->
+                <path d="M150 186 Q162 194 176 186" fill="none" stroke="#3A2218" stroke-width="3.2"></path>
+                <path d="M152 190 L148 196 M162 193 L161 199 M172 190 L175 196" fill="none" stroke="#3A2218" stroke-width="1.6"></path>
+                <path class="brow" d="M146 168 Q162 156 182 166" fill="none" stroke="#4A3A30" stroke-width="6"></path>
+                </g>
+                <g class="face-happy">
+                  <ellipse cx="166" cy="186" rx="9" ry="11" fill="#FFFFFF" stroke="#3A2218" stroke-width="2.4"></ellipse>
+                  <circle cx="169" cy="188" r="5" fill="#2A1608" stroke="none"></circle>
+                  <circle cx="171" cy="185" r="1.8" fill="#FFFFFF" stroke="none"></circle>
+                  <path d="M146 162 Q164 144 186 156" fill="none" stroke="#4A3A30" stroke-width="6"></path>
+                </g>
+                <!-- naso -->
+                <path d="M186 190 C194 202 204 210 208 216" fill="none" stroke-width="1.8"></path>
+                <!-- baffi -->
+                <path d="M160 232 C170 222 190 222 202 230 C206 236 200 240 192 236 C182 232 172 236 162 240 C156 240 154 236 160 232 Z" fill="#4A3A30"></path>
+                <!-- bocca: concentrata con la punta della lingua, oppure aperta in un sorriso -->
+                <g class="face-focus">
+                  <path d="M168 246 Q180 250 190 246" fill="none" stroke-width="2.2"></path>
+                  <path d="M184 247 Q190 256 196 250 Q194 246 190 247" fill="#E07A7A" stroke-width="1.6"></path>
+                </g>
+                <g class="face-happy">
+                  <path d="M164 239 Q168 260 186 262 Q202 260 206 240 Q186 247 164 239 Z" fill="#6B2323" stroke-width="2"></path>
+                  <path d="M176 254 Q186 264 198 253 Q186 249 176 254 Z" fill="#E07A7A" stroke="none"></path>
+                </g>
+                <path d="M110 240 Q122 250 136 250" fill="none" stroke-width="1.4" opacity=".6"></path>
+                <!-- coppola -->
+                <path d="M78 168 C74 130 104 104 146 106 C182 108 204 128 206 156 C176 150 130 150 78 168 Z" fill="url(#crCap)"></path>
+                <path d="M118 108 C110 124 108 144 110 158" fill="none" stroke="#3E3129" stroke-width="1.8"></path>
+                <path d="M150 154 C178 150 210 152 230 162 C220 172 196 172 170 168 C160 166 152 162 150 154 Z" fill="#4A3B31"></path>
+                <path d="M86 150 Q140 134 198 146" fill="none" stroke="#8A7462" stroke-width="2" opacity=".7"></path>
+              </g>
+              <path class="speech-tail" d="M262 -30 C260 60 256 150 244 192 C236 220 218 238 200 247 C226 236 244 216 256 190 C272 146 290 50 306 -30 Z"></path>
+            </svg>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <template id="file-template">
+      <li class="file">
+        <button type="button" class="file-open">
+          <span class="file-name"></span>
+          <span class="chip file-chip"></span>
+        </button>
+        <button type="button" class="file-remove">×</button>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

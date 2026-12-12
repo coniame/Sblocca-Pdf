@@ -1,0 +1,87 @@
+{
+  "name": "sblocca-pdf",
+  "productName": "Sblocca PDF",
+  "version": "1.0.0",
+  "description": "Sblocca gli statuti in PDF del Registro Imprese e ne ricava il testo pulito da copiare.",
+  "author": "Coniamé",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "dist": "npm run build:prod && electron-builder --publish never",
+    "build:prod": "node scripts/build.mjs --production"
+  },
+  "build": {
+    "appId": "it.coniame.sbloccapdf",
+    "productName": "Sblocca PDF",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sblocca-PDF-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Sblocca-PDF-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "Sblocca-PDF-${version}-mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "artifactName": "Sblocca-PDF-${version}-linux.${ext}"
+    },
+    "asarUnpack": [
+      "node_modules/**"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@types/node": "^22.20.8",
+    "docx": "^9.5.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "unpdf": "^3.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@neslinesli93/qpdf-wasm": "^0.3.1"
+  }
+}

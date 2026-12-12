@@ -1,0 +1,1358 @@
+@import '@fontsource/bangers/latin-400.css';
+@import '@fontsource/nunito/latin-600.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-800.css';
+@import '@fontsource/nunito/latin-900.css';
+
+/* Tema a fumetto (lo stesso di Ricerca Atti): fumetto, contorni neri spessi, ombre piene e retino a puntini. */
+:root {
+  color-scheme: light;
+
+  --ink: #141414;
+  /* Palette azzurra: testata azzurro cielo, fondo a pois celestino pastello. */
+  --banner: #43aee3;
+  --paper: #e8f5fc;
+  --dots: #b3dbf1;
+  --surface: #ffffff;
+  --surface-warm: #f2f9fd;
+  --yellow: #ffd23f;
+  --red: #d62839;
+  --red-dark: #b01e2d;
+  --blue: #3fa7d6;
+  --muted: #4a4a4a;
+  --marker: #ffe14d;
+  --marker-current: #ff8a3d;
+  --success: #1e6b3a;
+  --focus: #1f5fa8;
+
+  --font-ui: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-comic: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+
+  --border: 3px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-small: 3px 3px 0 var(--ink);
+  --radius: 12px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dots) 1.4px, transparent 1.6px);
+  background-size: 12px 12px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Testata */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  background: var(--banner);
+  border-bottom: 4px solid var(--ink);
+}
+
+.masthead-title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--surface);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+.masthead-tagline {
+  margin: 0;
+  font-weight: 800;
+}
+
+.masthead-author {
+  margin-left: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--ink);
+  font-weight: 700;
+}
+
+.masthead-help {
+  align-self: center;
+  margin-left: auto;
+}
+
+/* Aiuto */
+
+.help-dialog {
+  width: min(720px, calc(100vw - 2 * var(--space-5)));
+  max-height: calc(100vh - 2 * var(--space-6));
+  padding: 0;
+  border: var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 8px 8px 0 var(--ink);
+  color: var(--ink);
+}
+
+.help-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.help-dialog::backdrop {
+  background: rgba(20, 20, 20, 0.55);
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border);
+  background: var(--banner);
+}
+
+.help-title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+}
+
+.help-body {
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  line-height: 1.55;
+}
+
+.help-body section + section {
+  margin-top: var(--space-4);
+}
+
+.help-body h3 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+}
+
+.help-body p,
+.help-body ul {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.help-body ul {
+  padding-left: 1.2em;
+}
+
+.help q,
+.help-body q {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--marker);
+  font-weight: 800;
+  quotes: none;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: var(--surface-warm);
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 800;
+}
+
+
+.panel {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.sources {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.section-title {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-warm);
+  transition: background-color 0.15s;
+}
+
+.dropzone.is-over {
+  background: #fff3c4;
+}
+
+.dropzone-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sources-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.option-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+/* Pulsanti */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s,
+    background-color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  padding: 0 var(--space-5);
+  background: var(--red);
+  color: var(--surface);
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.75rem;
+  letter-spacing: 0.05em;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--red-dark);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-warm);
+}
+
+.btn-ghost {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 var(--ink);
+  background: var(--surface-warm);
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.btn-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inspector {
+  position: sticky;
+  top: var(--space-4);
+  z-index: 1;
+  width: 370px;
+  margin-left: -110px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Il fumetto: la coda, disegnata con il personaggio, scende fino alla bocca. */
+.speech {
+  position: relative;
+  z-index: 3;
+  width: 240px;
+  margin: 0 var(--space-2) 14px 0;
+}
+
+.bubble {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.bubble-text {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+
+
+
+/* Lo scassinatore: con una mano gira la rotella, con l'altra ascolta gli ingranaggi con lo stetoscopio. */
+.cracker {
+  display: block;
+  /* Si rimpicciolisce per stare intero nello spazio disponibile: lo calcola app.ts. */
+  width: calc(370px * var(--inspector-scale, 1));
+  height: auto;
+  margin-top: -20px;
+  overflow: visible;
+}
+
+.cracker .speech-tail {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+
+.cracker .dial {
+  transform-box: view-box;
+  transform-origin: 288px 352px;
+  animation: dial 4.5s ease-in-out infinite;
+}
+
+.cracker .turning-hand {
+  transform-box: view-box;
+  transform-origin: 236px 372px;
+  animation: twist 4.5s ease-in-out infinite;
+}
+
+.cracker .click {
+  opacity: 0;
+  animation: click 4.5s infinite;
+}
+
+.cracker .click-2 {
+  animation-delay: 0.08s;
+}
+
+.cracker .click-3 {
+  animation-delay: 0.16s;
+}
+
+.cracker .brow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brow 4.5s ease-in-out infinite;
+}
+
+/* Pose: al lavoro (predefinita), cassaforte aperta, saluto prima della chiusura. */
+.cracker .arm-wave,
+.cracker .face-happy {
+  display: none;
+}
+
+.is-open .cracker .arm-wave,
+.is-open .cracker .face-happy,
+.is-waving .cracker .arm-wave,
+.is-waving .cracker .face-happy {
+  display: inline;
+}
+
+.is-open .cracker .arm-dial,
+.is-open .cracker .arm-steth,
+.is-open .cracker .face-focus,
+.is-open .cracker .clicks,
+.is-waving .cracker .arm-dial,
+.is-waving .cracker .arm-steth,
+.is-waving .cracker .face-focus,
+.is-waving .cracker .clicks {
+  display: none;
+}
+
+/* Lo sportello ruota sui cardini a destra e mostra lo statuto che brilla. */
+.cracker .door {
+  transform-box: view-box;
+  transform-origin: 382px 374px;
+  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.is-open .cracker .door {
+  transform: scaleX(0.16) skewY(-12deg);
+}
+
+.cracker .rays {
+  opacity: 0;
+}
+
+.is-open .cracker .rays {
+  animation: rays 1.4s ease-in-out 0.4s infinite;
+}
+
+.is-open .cracker .arm-wave {
+  transform-box: view-box;
+  transform-origin: 60px 330px;
+  animation: cheer 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.cracker .wave-forearm {
+  transform-box: view-box;
+  transform-origin: 42px 236px;
+}
+
+.is-waving .cracker .wave-forearm {
+  animation: wave 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes rays {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cheer {
+  from {
+    transform: rotate(-35deg);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+/* «SBLOCCATO!» gridato nel fumetto. */
+.bubble.is-shout .bubble-text {
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--red);
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+/* In chiusura lo scassinatore si fa vedere anche nelle finestre strette, per salutare. */
+@media (max-width: 1100px) {
+  .is-leaving .inspector {
+    display: flex;
+    position: fixed;
+    right: var(--space-4);
+    bottom: 0;
+    z-index: 50;
+    width: 300px;
+    margin: 0;
+    --inspector-scale: 0.7;
+  }
+}
+
+/* Durante la lettura la rotella gira più svelta. */
+.is-busy .cracker .dial,
+.is-busy .cracker .turning-hand,
+.is-busy .cracker .click,
+.is-busy .cracker .brow {
+  animation-duration: 1.8s;
+}
+
+@keyframes dial {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(80deg);
+  }
+  36% {
+    transform: rotate(80deg);
+  }
+  62% {
+    transform: rotate(-45deg);
+  }
+  72% {
+    transform: rotate(-45deg);
+  }
+}
+
+@keyframes twist {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28%,
+  36% {
+    transform: rotate(-7deg);
+  }
+  62%,
+  72% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Il «clic» si sente quando la rotella si ferma. */
+@keyframes click {
+  0%,
+  27%,
+  40%,
+  61%,
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  30%,
+  65% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brow {
+  0%,
+  26%,
+  40%,
+  60%,
+  76%,
+  100% {
+    transform: translateY(0);
+  }
+  31%,
+  66% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.empty-state {
+  padding: var(--space-4) var(--space-5);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-title {
+  margin-bottom: var(--space-2) !important;
+  font-size: 1.125rem;
+  font-weight: 900;
+}
+
+/* Segnaposto di caricamento */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #cfe6f3 0%, #eef7fc 50%, #cfe6f3 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+.skeleton-line:nth-child(1) {
+  width: 45%;
+}
+
+.skeleton-line:nth-child(2) {
+  width: 80%;
+}
+
+.skeleton-line:nth-child(3) {
+  width: 30%;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+/* ------------------------------------------------------------------ */
+/* Sblocca PDF                                                     */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --green: #2f9e5b;
+  --green-soft: #d6f2df;
+  --red-soft: #ffd9dd;
+  --blue-soft: #d8efff;
+  --blue-dark: #1f6f99;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  align-items: start;
+}
+
+/* Elenco degli statuti */
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.file-list:empty {
+  display: none;
+}
+
+.file {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface-warm);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.file:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.file.is-selected {
+  background: var(--surface);
+  box-shadow:
+    3px 3px 0 var(--ink),
+    inset 6px 0 0 var(--blue);
+}
+
+.file-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-name {
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.file-remove {
+  flex: none;
+  width: 36px;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-remove:hover {
+  background: var(--red-soft);
+}
+
+/* Etichette di stato */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 1px var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.chip-plain::before {
+  display: none;
+}
+
+.chip[data-status='locked']::before,
+.chip[data-status='free']::before {
+  background: var(--green);
+}
+
+.chip[data-status='locked'],
+.chip[data-status='free'] {
+  background: var(--green-soft);
+}
+
+/* Copia sbloccata già salvata. */
+.chip[data-status='unlocked'] {
+  background: var(--yellow);
+}
+
+.chip[data-status='unlocked']::before {
+  background: var(--surface);
+}
+
+.chip[data-status='scan'] {
+  background: var(--blue-soft);
+}
+
+.chip[data-status='scan']::before {
+  background: var(--blue);
+}
+
+.chip[data-status='password'],
+.chip[data-status='error'] {
+  background: #ece6d6;
+}
+
+.chip[data-status='password']::before,
+.chip[data-status='error']::before {
+  background: var(--ink);
+}
+
+.chip[data-status='loading']::before {
+  border-style: dashed;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sblocco di più file e opzioni */
+
+.batch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.batch-feedback {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--success);
+}
+
+.batch-feedback.is-error {
+  color: #8c1220;
+}
+
+.batch-feedback:empty {
+  display: none;
+}
+
+.clean-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: 3px dashed var(--ink);
+}
+
+.clean-options legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+
+/* Scheda dello statuto */
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.doc-title {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.doc-name {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+.doc-path {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.doc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.doc-chips .chip {
+  font-size: 0.8125rem;
+}
+
+.doc-diagnosis {
+  margin: 0;
+  max-width: 80ch;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--space-3);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-warm);
+}
+
+.action-title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.action-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+}
+
+.action-buttons .btn-primary {
+  min-height: 52px;
+}
+
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.btn-yellow:hover:not(:disabled) {
+  background: #ffdf6e;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--green-soft);
+  animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.feedback.is-error {
+  background: #ffe3e6;
+}
+
+.feedback-text {
+  flex: 1 1 260px;
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.feedback.is-error .feedback-text {
+  color: #8c1220;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Anteprima del testo e scassinatore */
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  min-height: 420px;
+}
+
+.case-files {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 3px dashed var(--ink);
+}
+
+/* Interruttore: premuto diventa giallo con la spunta. */
+.toggle[aria-pressed='true'] {
+  background: var(--yellow);
+}
+
+.toggle[aria-pressed='true']::before {
+  content: '✓';
+  font-weight: 900;
+}
+
+.preview-head .toggle {
+  margin-left: auto;
+}
+
+.preview-stats {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.preview-body {
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+
+.preview-body p {
+  max-width: 76ch;
+  margin: 0 0 var(--space-2);
+  font-family: 'Times New Roman', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.preview-body .p-title {
+  margin: var(--space-4) 0 var(--space-3);
+  font-weight: 700;
+  text-align: center;
+}
+
+.preview-body .p-title:first-child {
+  margin-top: 0;
+}
+
+.preview-body .p-article {
+  margin-top: var(--space-4);
+}
+
+/* Senza righe vuote: i paragrafi stanno uno sotto l'altro, come nella visura. */
+.preview-body.is-compact p,
+.preview-body.is-compact .p-title,
+.preview-body.is-compact .p-article {
+  margin: 0;
+}
+
+.preview-body .p-item {
+  padding-left: 1.5em;
+}
+
+.preview-body strong {
+  font-weight: 700;
+}
+
+.preview-body ::selection {
+  background: var(--marker);
+}
+
+.notice {
+  padding: var(--space-4) var(--space-5);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.inspector {
+  position: sticky;
+  top: var(--space-4);
+  z-index: 1;
+  width: 370px;
+  margin-left: -110px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Finestre strette: lo scassinatore lascia spazio al testo. */
+@media (max-width: 1100px) {
+  .case {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .sources {
+    position: static;
+    max-height: none;
+  }
+
+  .masthead {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .preview-body {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Finestre larghe: la pagina non scorre, scorre solo il testo dell'anteprima. */
+@media (min-width: 761px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .masthead {
+    flex: none;
+  }
+
+  .layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    padding-bottom: var(--space-4);
+  }
+
+  .sources,
+  .workspace {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  /* Se la scheda dello statuto occupa troppo spazio, scorre l'area di lavoro e l'anteprima resta leggibile. */
+  .workspace {
+    overflow-y: auto;
+    padding: 0 var(--space-2) var(--space-2) 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) transparent;
+  }
+
+  .sources {
+    position: static;
+  }
+
+  .doc-card {
+    flex: none;
+  }
+
+  .case {
+    /* Riempie lo spazio che resta, ma mai meno di 340px: sotto quella misura scorre l'area di lavoro. */
+    flex: 1 1 0;
+    min-height: 340px;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .case > .case-files,
+  .case > .inspector {
+    align-self: stretch;
+  }
+
+  .case-files {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 var(--space-2) var(--space-3) 0;
+  }
+
+  .case-files:has(> .preview:not([hidden])) {
+    overflow: hidden;
+  }
+
+  .preview {
+    flex: 1;
+    max-height: 100%;
+  }
+
+  .inspector {
+    position: static;
+  }
+}

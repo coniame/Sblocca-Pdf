@@ -67,7 +67,7 @@ describe('cleanText', () => {
     const all = paragraphs.map((p) => p.text).join('\n');
     expect(all).not.toMatch(/Richiesta|Archivio Ufficiale|aggiornato al|Codice fiscale|ESEMPIO S\.R\.L\.$|di 3|Protocollo/m);
     // 5 righe in testa e il numero di pagina in fondo, per 2 pagine, più l'etichetta della parte.
-    expect(stats.registryLines).toBe(13);
+    expect(stats.headerLines).toBe(13);
   });
 
   it('ricuce le righe in paragrafi e riunisce le parole spezzate, anche tra due pagine', () => {

@@ -325,7 +325,7 @@ function paragraphCount(result: CleanResult): string {
 function statsLine(result: CleanResult): string {
   const s = result.stats;
   const removed: string[] = [];
-  if (s.registryLines > 0) removed.push('intestazioni e piè di pagina');
+  if (s.headerLines > 0) removed.push('intestazioni e piè di pagina');
   if (s.coverRemoved) removed.push('copertina');
   if (s.marginNotes > 0) removed.push(s.marginNotes === 1 ? '1 annotazione a margine' : `${s.marginNotes} annotazioni a margine`);
   if (s.certificationRemoved) removed.push('attestazione finale');

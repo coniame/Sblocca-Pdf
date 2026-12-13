@@ -71,7 +71,7 @@ export interface CleanStats {
   pages: number;
   articles: number;
   /** Righe di intestazione e piè di pagina tolte. */
-  registryLines: number;
+  headerLines: number;
   marginNotes: number;
   coverRemoved: boolean;
   certificationRemoved: boolean;

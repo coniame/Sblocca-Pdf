@@ -138,7 +138,7 @@ export function cleanText(pages: readonly PdfPageText[], options: CleanOptions):
   const repeated = repeatedBandKeys(pageSegments);
   const partLabels = new Set<string>();
 
-  let registryLines = 0;
+  let headerLines = 0;
   let marginNotes = 0;
   let coverRemoved = false;
   const lines: BodyLine[] = [];
@@ -161,9 +161,9 @@ export function cleanText(pages: readonly PdfPageText[], options: CleanOptions):
       if (PART_PATTERN.test(segment.text)) {
         partLabels.add(segment.text);
         if (!partStarts.has(lines.length)) partStarts.set(lines.length, segment.text);
-        registryLines++;
+        headerLines++;
       } else if (REGISTRY_PATTERNS.some((re) => re.test(segment.text)) || repeated.has(repeatKey(segment.text))) {
-        registryLines++;
+        headerLines++;
       } else {
         body.push(segment);
       }
@@ -225,7 +225,7 @@ export function cleanText(pages: readonly PdfPageText[], options: CleanOptions):
     stats: {
       pages: pages.length,
       articles: result.filter((p) => p.kind === 'article').length,
-      registryLines,
+      headerLines,
       marginNotes,
       coverRemoved,
       certificationRemoved,

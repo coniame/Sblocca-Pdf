@@ -1,6 +1,6 @@
-/** Nomi proposti per i file prodotti, ricavati da quello dello statuto. */
+/** Nomi proposti per i file prodotti, ricavati da quello del PDF originale. */
 
-const stripPdf = (name: string): string => name.replace(/\.pdf$/i, '').trim() || 'statuto';
+const stripPdf = (name: string): string => name.replace(/\.pdf$/i, '').trim() || 'documento';
 
 export const unlockedFileName = (name: string): string => `${stripPdf(name)} - sbloccato.pdf`;
 
@@ -9,7 +9,7 @@ export const textFileName = (name: string, extension: 'docx' | 'txt'): string =>
 
 /**
  * Se `fileName` esiste già, aggiunge un numero progressivo prima dell'estensione:
- * «Statuto - sbloccato.pdf» diventa «Statuto - sbloccato (2).pdf».
+ * «Contratto - sbloccato.pdf» diventa «Contratto - sbloccato (2).pdf».
  */
 export function withoutClash(fileName: string, exists: (candidate: string) => boolean): string {
   if (!exists(fileName)) return fileName;

@@ -11,7 +11,7 @@ import { unlockPdf } from './unlock';
 import { parseParagraphs, parsePdfPath, parseSaveMode, parseTextFormat } from './validate';
 import { paragraphsToDocx } from './word';
 
-/** Statuti letti: solo su questi l'interfaccia può chiedere sblocco e salvataggi. */
+/** PDF letti: solo su questi l'interfaccia può chiedere sblocco e salvataggi. */
 const knownSources = new Map<string, { name: string; folder: string }>();
 /** File creati dal programma: si possono aprire o mostrare nella cartella. */
 const createdFiles = new Set<string>();
@@ -28,7 +28,7 @@ const isKnownFile = (path: unknown): path is string =>
 function source(path: unknown): { path: string; name: string; folder: string } {
   const p = parsePdfPath(path);
   const info = knownSources.get(p);
-  if (!info) throw new Error('Statuto non valido: aggiungilo di nuovo.');
+  if (!info) throw new Error('PDF non valido: aggiungilo di nuovo.');
   return { path: p, ...info };
 }
 
@@ -110,7 +110,7 @@ function buildMenu(): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-/** Chiede dove salvare (proponendo la cartella dello statuto) e restituisce il percorso, o null se annullato. */
+/** Chiede dove salvare (proponendo la cartella dell'originale) e restituisce il percorso, o null se annullato. */
 async function askTarget(
   win: BrowserWindow | null,
   title: string,
@@ -187,7 +187,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.pickPdfs, async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const options: Electron.OpenDialogOptions = {
-      title: 'Scegli uno o più statuti in PDF',
+      title: 'Scegli uno o più PDF',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Documenti PDF', extensions: ['pdf'] }],
     };

@@ -2,7 +2,7 @@
   "name": "sblocca-pdf",
   "productName": "Sblocca PDF",
   "version": "1.0.0",
-  "description": "Sblocca gli statuti in PDF del Registro Imprese e ne ricava il testo pulito da copiare.",
+  "description": "Sblocca la copia dei PDF protetti e ne ricava il testo pulito da copiare.",
   "author": "Coniamé",
   "license": "UNLICENSED",
   "private": true,

@@ -3,10 +3,10 @@ import { textFileName, unlockedFileName, withoutClash } from '../src/core/names'
 import { parseParagraphs, parsePdfPath, parseTextFormat } from '../src/main/validate';
 
 describe('nomi dei file', () => {
-  it('propone nomi ricavati dallo statuto', () => {
+  it('propone nomi ricavati dal PDF originale', () => {
     expect(unlockedFileName('statuto_inviatoci.PDF')).toBe('statuto_inviatoci - sbloccato.pdf');
     expect(textFileName('statuto.pdf', 'docx')).toBe('statuto - testo.docx');
-    expect(textFileName('.pdf', 'txt')).toBe('statuto - testo.txt');
+    expect(textFileName('.pdf', 'txt')).toBe('documento - testo.txt');
   });
 
   it('non sovrascrive un file esistente', () => {

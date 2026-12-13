@@ -1,14 +1,14 @@
-import type { SaveResult, StatutiApi, TextFormat } from '../core/api';
-import { cleanStatuto, paragraphsToText } from '../core/clean';
+import type { SaveResult, SbloccaApi, TextFormat } from '../core/api';
+import { cleanText, paragraphsToText } from '../core/clean';
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions, type CleanResult, type PdfAnalysis, type PdfStatus } from '../core/types';
 
 declare global {
   interface Window {
-    statuti: StatutiApi;
+    sblocca: SbloccaApi;
   }
 }
 
-const api = window.statuti;
+const api = window.sblocca;
 const STORAGE_KEY = 'sblocca-pdf:preferenze';
 const COMPACT_KEY = 'sblocca-pdf:senza-righe-vuote';
 
@@ -90,7 +90,7 @@ let compact = loadCompact();
 let lastCreated: string | null = null;
 /** Coda delle letture: un PDF alla volta, così l'interfaccia resta reattiva. */
 let analyzeQueue: Promise<void> = Promise.resolve();
-/** Statuto appena sbloccato: lo scassinatore grida «SBLOCCATO!» una volta sola. */
+/** PDF appena sbloccato: lo scassinatore grida «SBLOCCATO!» una volta sola. */
 let justOpened: string | null = null;
 let shoutTimer: number | undefined;
 /** Durata del grido prima che il fumetto torni alla frase normale. */
@@ -196,10 +196,10 @@ function inspectorLine(entry: Entry): string {
   }
 }
 
-// --- Elenco degli statuti -----------------------------------------------------
+// --- Elenco dei PDF ------------------------------------------------------------
 
 const isPdf = (path: string): boolean => /\.pdf$/i.test(path);
-/** Statuto con un blocco da togliere e non ancora sbloccato. */
+/** PDF con un blocco da togliere e non ancora sbloccato. */
 const isPendingUnlock = (e: Entry): boolean => (e.state === 'locked' || e.state === 'scan') && !e.unlockedPath;
 const selected = (): Entry | undefined => entries.find((e) => e.path === selectedPath);
 
@@ -229,7 +229,7 @@ async function analyze(path: string): Promise<void> {
     entry.analysis = analysis;
     entry.state = analysis.status;
     entry.name = analysis.name;
-    entry.clean = analysis.status === 'locked' || analysis.status === 'free' ? cleanStatuto(analysis.pages, options) : undefined;
+    entry.clean = analysis.status === 'locked' || analysis.status === 'free' ? cleanText(analysis.pages, options) : undefined;
     if (analysis.status === 'locked') justOpened = path;
   } catch (error) {
     entry.state = 'error';
@@ -298,7 +298,7 @@ function renderList(): void {
   ui.unlockAll.textContent = unlockable.length > 0 ? `Salva tutti sbloccati (${unlockable.length})` : 'Salva tutti sbloccati';
 }
 
-// --- Scheda dello statuto -------------------------------------------------------
+// --- Scheda del PDF --------------------------------------------------------------
 
 function diagnosis(entry: Entry): string {
   switch (entry.state) {
@@ -311,21 +311,26 @@ function diagnosis(entry: Entry): string {
     case 'password':
       return 'Questo PDF chiede una password anche solo per aprirlo: senza la password non si può sbloccare né leggere.';
     case 'scan':
-      return 'È una scansione: il PDF contiene solo le immagini delle pagine, quindi non c’è testo da copiare. Puoi salvarne una copia sbloccata, ma per ricavare il testo serve l’OCR (Ricerca Atti lo fa con «Leggi i PDF scansionati»).';
+      return 'È una scansione: il PDF contiene solo le immagini delle pagine, quindi non c’è testo da copiare. Puoi salvarne una copia sbloccata, ma per ricavare il testo serve un programma di OCR.';
     case 'error':
       return `Non riesco a leggere il file: ${entry.error ?? 'errore sconosciuto'}.`;
   }
 }
 
+function paragraphCount(result: CleanResult): string {
+  const n = result.paragraphs.length;
+  return n === 1 ? '1 paragrafo' : `${n} paragrafi`;
+}
+
 function statsLine(result: CleanResult): string {
   const s = result.stats;
   const removed: string[] = [];
-  if (s.registryLines > 0) removed.push('fascia del Registro Imprese');
+  if (s.registryLines > 0) removed.push('intestazioni e piè di pagina');
   if (s.coverRemoved) removed.push('copertina');
   if (s.marginNotes > 0) removed.push(s.marginNotes === 1 ? '1 annotazione a margine' : `${s.marginNotes} annotazioni a margine`);
   if (s.certificationRemoved) removed.push('attestazione finale');
-  const articles = s.articles === 1 ? '1 articolo' : `${s.articles} articoli`;
-  return removed.length > 0 ? `${articles} · tolti: ${removed.join(', ')}` : articles;
+  const count = s.articles > 0 ? (s.articles === 1 ? '1 articolo' : `${s.articles} articoli`) : paragraphCount(result);
+  return removed.length > 0 ? `${count} · tolti: ${removed.join(', ')}` : count;
 }
 
 function renderPreview(result: CleanResult): void {
@@ -357,7 +362,7 @@ function renderSelected(): void {
     ui.preview.hidden = true;
     ui.skeleton.hidden = true;
     ui.emptyState.hidden = false;
-    say(entries.length > 0 ? 'Scegli uno statuto dall’elenco.' : 'Portami uno statuto: la cassaforte la apro io.');
+    say(entries.length > 0 ? 'Scegli un PDF dall’elenco.' : 'Portami un PDF bloccato: la cassaforte la apro io.');
     return;
   }
 
@@ -450,7 +455,7 @@ function copySelected(): void {
   if (!entry?.clean || ui.copyBtn.disabled) return;
   api.copyText(paragraphsToText(entry.clean.paragraphs, '\n', !compact));
   showMessage('Testo copiato negli appunti: incollalo dove ti serve con Ctrl+V.');
-  say('Copiato! Incollalo pure nell’atto.');
+  say('Copiato! Ora incollalo dove vuoi.');
 }
 
 async function saveSelected(format: TextFormat, button: HTMLButtonElement): Promise<void> {
@@ -459,7 +464,7 @@ async function saveSelected(format: TextFormat, button: HTMLButtonElement): Prom
   await withBusy(button, 'Salvataggio…', async () => {
     const result = await api.saveText(entry.path, entry.clean?.paragraphs ?? [], format, compact);
     showFeedback(result);
-    if (result.status === 'saved') say(format === 'docx' ? 'Eccolo in Word, articoli in grassetto.' : 'Testo salvato.');
+    if (result.status === 'saved') say(format === 'docx' ? 'Eccolo in Word, titoli in grassetto.' : 'Testo salvato.');
   });
 }
 
@@ -502,7 +507,7 @@ function applyOptions(): void {
   };
   saveOptions();
   for (const entry of entries) {
-    if (entry.analysis && entry.clean) entry.clean = cleanStatuto(entry.analysis.pages, options);
+    if (entry.analysis && entry.clean) entry.clean = cleanText(entry.analysis.pages, options);
   }
   renderSelected();
 }

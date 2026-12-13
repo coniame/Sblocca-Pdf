@@ -1,7 +1,7 @@
 import { findBodyColumn, isInMargin, pageLines, type BodyColumn, type Segment } from './layout';
 import type { CleanOptions, CleanResult, Paragraph, ParagraphKind, PdfPageText } from './types';
 
-/** Righe della fascia che il Registro Imprese stampa in testa e in fondo a ogni pagina. */
+/** Righe di intestazione e piè di pagina dalla forma nota (es. richiesta, archivio, data di aggiornamento, «2 di 17»). */
 const REGISTRY_PATTERNS: readonly RegExp[] = [
   /^Richiesta:\s*\S+\s+del\s+\d{1,2}\/\d{1,2}\/\d{4}$/i,
   /^Registro Imprese\s*-\s*Archivio Ufficiale delle\s*C\.?\s*C\.?\s*I\.?\s*A\.?\s*A\.?$/i,
@@ -52,7 +52,7 @@ function inBand(segment: Segment, page: PdfPageText): boolean {
   return segment.y >= page.height * TOP_BAND || segment.y <= page.height * BOTTOM_BAND;
 }
 
-/** Pagina iniziale del Registro Imprese con i dati anagrafici e l'indice. */
+/** Pagina iniziale di riepilogo con i dati anagrafici e l'indice. */
 export function isCoverPage(segments: readonly Segment[]): boolean {
   const texts = segments.map((s) => s.text);
   const has = (re: RegExp): boolean => texts.some((t) => re.test(t));
@@ -89,7 +89,7 @@ function isShort(line: BodyLine): boolean {
   return line.right < line.column.right - width * 0.15;
 }
 
-/** Riga centrata e in maiuscolo, come «STATUTO». */
+/** Riga centrata e in maiuscolo, come un titolo. */
 function isCenteredTitle(line: BodyLine): boolean {
   const width = line.column.right - line.column.left;
   const center = (line.left + line.right) / 2;
@@ -130,11 +130,10 @@ function kindOf(line: BodyLine): ParagraphKind {
 }
 
 /**
- * Ricava il testo pulito di uno statuto scaricato dal Registro Imprese: toglie la fascia in testa
- * e in fondo alle pagine, la copertina e le annotazioni a margine, poi ricuce le righe in paragrafi
- * mantenendo la numerazione degli articoli.
+ * Ricava il testo pulito di un PDF: toglie intestazioni e piè di pagina, la copertina e le annotazioni
+ * a margine, poi ricuce le righe in paragrafi mantenendo la numerazione degli articoli.
  */
-export function cleanStatuto(pages: readonly PdfPageText[], options: CleanOptions): CleanResult {
+export function cleanText(pages: readonly PdfPageText[], options: CleanOptions): CleanResult {
   const pageSegments: PageSegments[] = pages.map((page) => ({ page, segments: pageLines(page).flat() }));
   const repeated = repeatedBandKeys(pageSegments);
   const partLabels = new Set<string>();

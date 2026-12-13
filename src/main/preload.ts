@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import { IPC, type StatutiApi } from '../core/api';
+import { IPC, type SbloccaApi } from '../core/api';
 
-const api: StatutiApi = {
+const api: SbloccaApi = {
   pickPdfs: () => ipcRenderer.invoke(IPC.pickPdfs),
   analyze: (path) => ipcRenderer.invoke(IPC.analyze, path),
   unlock: (path, mode) => ipcRenderer.invoke(IPC.unlock, path, mode),
@@ -16,4 +16,4 @@ const api: StatutiApi = {
   closeNow: () => ipcRenderer.send(IPC.closeNow),
 };
 
-contextBridge.exposeInMainWorld('statuti', api);
+contextBridge.exposeInMainWorld('sblocca', api);

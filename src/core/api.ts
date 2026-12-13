@@ -26,8 +26,8 @@ export interface SaveResult {
   path?: string;
 }
 
-/** API esposta all'interfaccia tramite il preload (`window.statuti`). */
-export interface StatutiApi {
+/** API esposta all'interfaccia tramite il preload (`window.sblocca`). */
+export interface SbloccaApi {
   pickPdfs(): Promise<string[]>;
   /** Legge il PDF: stato della protezione e testo con le posizioni. */
   analyze(path: string): Promise<PdfAnalysis>;

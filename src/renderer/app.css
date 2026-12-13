@@ -4,7 +4,7 @@
 @import '@fontsource/nunito/latin-800.css';
 @import '@fontsource/nunito/latin-900.css';
 
-/* Tema a fumetto (lo stesso di Ricerca Atti): fumetto, contorni neri spessi, ombre piene e retino a puntini. */
+/* Tema a fumetto: contorni neri spessi, ombre piene e retino a puntini. */
 :root {
   color-scheme: light;
 
@@ -530,7 +530,7 @@ kbd {
   display: none;
 }
 
-/* Lo sportello ruota sui cardini a destra e mostra lo statuto che brilla. */
+/* Lo sportello ruota sui cardini a destra e mostra il documento che brilla. */
 .cracker .door {
   transform-box: view-box;
   transform-origin: 382px 374px;
@@ -770,7 +770,7 @@ kbd {
   align-items: start;
 }
 
-/* Elenco degli statuti */
+/* Elenco dei PDF */
 
 .file-list {
   list-style: none;
@@ -965,7 +965,7 @@ kbd {
   margin-bottom: var(--space-1);
 }
 
-/* Scheda dello statuto */
+/* Scheda del PDF */
 
 .doc-card {
   display: flex;
@@ -1198,7 +1198,7 @@ kbd {
   margin-top: var(--space-4);
 }
 
-/* Senza righe vuote: i paragrafi stanno uno sotto l'altro, come nella visura. */
+/* Senza righe vuote: i paragrafi stanno uno sotto l'altro. */
 .preview-body.is-compact p,
 .preview-body.is-compact .p-title,
 .preview-body.is-compact .p-article {
@@ -1308,7 +1308,7 @@ kbd {
     min-height: 0;
   }
 
-  /* Se la scheda dello statuto occupa troppo spazio, scorre l'area di lavoro e l'anteprima resta leggibile. */
+  /* Se la scheda del PDF occupa troppo spazio, scorre l'area di lavoro e l'anteprima resta leggibile. */
   .workspace {
     overflow-y: auto;
     padding: 0 var(--space-2) var(--space-2) 0;

@@ -37,9 +37,9 @@ export interface PdfAnalysis {
 }
 
 export interface CleanOptions {
-  /** Toglie la pagina iniziale del Registro Imprese con dati anagrafici e indice. */
+  /** Toglie la pagina iniziale di riepilogo con dati anagrafici e indice. */
   removeCover: boolean;
-  /** Toglie le annotazioni scritte nei margini (es. «All. "A" alla raccolta n. ...»). */
+  /** Toglie le annotazioni scritte nei margini, fuori dalla colonna del testo. */
   removeMarginNotes: boolean;
   /** Toglie l'attestazione finale di conformità e bollo. */
   removeCertification: boolean;
@@ -52,7 +52,7 @@ export const DEFAULT_CLEAN_OPTIONS: CleanOptions = {
 };
 
 export type ParagraphKind =
-  /** Titolo centrato, es. «STATUTO» o «TITOLO I». */
+  /** Titolo centrato, es. «TITOLO I». */
   | 'title'
   /** Inizio di un articolo, es. «1) DENOMINAZIONE - ...». */
   | 'article'
@@ -70,7 +70,7 @@ export interface Paragraph {
 export interface CleanStats {
   pages: number;
   articles: number;
-  /** Righe della fascia del Registro Imprese tolte. */
+  /** Righe di intestazione e piè di pagina tolte. */
   registryLines: number;
   marginNotes: number;
   coverRemoved: boolean;

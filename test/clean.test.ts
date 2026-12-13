@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanStatuto, paragraphsToText } from '../src/core/clean';
+import { cleanText, paragraphsToText } from '../src/core/clean';
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions, type PdfPageText } from '../src/core/types';
 import { item, page, PAGE_HEIGHT, PAGE_WIDTH } from './helpers';
 
@@ -19,8 +19,8 @@ const cover = (): PdfPageText => ({
   ],
 });
 
-/** Statuto di tre pagine: copertina, poi due pagine di articoli con una parola spezzata a cavallo. */
-function statuto(): PdfPageText[] {
+/** Documento di tre pagine: copertina, poi due pagine di articoli con una parola spezzata a cavallo. */
+function samplePages(): PdfPageText[] {
   return [
     cover(),
     page(
@@ -59,11 +59,11 @@ function statuto(): PdfPageText[] {
 }
 
 const texts = (pages: PdfPageText[], options = DEFAULT_CLEAN_OPTIONS): string[] =>
-  cleanStatuto(pages, options).paragraphs.map((p) => p.text);
+  cleanText(pages, options).paragraphs.map((p) => p.text);
 
-describe('cleanStatuto', () => {
-  it('toglie la fascia del Registro Imprese e i numeri di pagina', () => {
-    const { paragraphs, stats } = cleanStatuto(statuto(), DEFAULT_CLEAN_OPTIONS);
+describe('cleanText', () => {
+  it('toglie intestazioni, piè di pagina e numeri di pagina', () => {
+    const { paragraphs, stats } = cleanText(samplePages(), DEFAULT_CLEAN_OPTIONS);
     const all = paragraphs.map((p) => p.text).join('\n');
     expect(all).not.toMatch(/Richiesta|Archivio Ufficiale|aggiornato al|Codice fiscale|ESEMPIO S\.R\.L\.$|di 3|Protocollo/m);
     // 5 righe in testa e il numero di pagina in fondo, per 2 pagine, più l'etichetta della parte.
@@ -71,7 +71,7 @@ describe('cleanStatuto', () => {
   });
 
   it('ricuce le righe in paragrafi e riunisce le parole spezzate, anche tra due pagine', () => {
-    const result = texts(statuto());
+    const result = texts(samplePages());
     expect(result).toContain(
       '2) SEDE - La società ha sede nel Comune di Napoli all\'indirizzo risultante dal registro delle imprese.',
     );
@@ -82,7 +82,7 @@ describe('cleanStatuto', () => {
   });
 
   it('conserva la numerazione degli articoli e ne riconosce il titolo', () => {
-    const { paragraphs, stats } = cleanStatuto(statuto(), DEFAULT_CLEAN_OPTIONS);
+    const { paragraphs, stats } = cleanText(samplePages(), DEFAULT_CLEAN_OPTIONS);
     const articles = paragraphs.filter((p) => p.kind === 'article');
     expect(articles.map((a) => a.heading)).toEqual([
       '1) DENOMINAZIONE',
@@ -98,7 +98,7 @@ describe('cleanStatuto', () => {
   });
 
   it('tiene le voci numerate in minuscolo come elenco, non come articoli', () => {
-    const items = cleanStatuto(statuto(), DEFAULT_CLEAN_OPTIONS).paragraphs.filter((p) => p.kind === 'item');
+    const items = cleanText(samplePages(), DEFAULT_CLEAN_OPTIONS).paragraphs.filter((p) => p.kind === 'item');
     expect(items.map((p) => p.text)).toEqual([
       '- trasporto natanti;',
       '- servizi di pulizia;',
@@ -108,17 +108,17 @@ describe('cleanStatuto', () => {
   });
 
   it('riconosce il titolo centrato', () => {
-    const [first] = cleanStatuto(statuto(), DEFAULT_CLEAN_OPTIONS).paragraphs;
+    const [first] = cleanText(samplePages(), DEFAULT_CLEAN_OPTIONS).paragraphs;
     expect(first).toEqual({ kind: 'title', text: 'STATUTO' });
   });
 
   it('toglie copertina, note a margine e attestazione finale solo se richiesto', () => {
-    const cleaned = cleanStatuto(statuto(), DEFAULT_CLEAN_OPTIONS);
+    const cleaned = cleanText(samplePages(), DEFAULT_CLEAN_OPTIONS);
     expect(cleaned.stats).toMatchObject({ coverRemoved: true, marginNotes: 2, certificationRemoved: true });
     const cleanedText = cleaned.paragraphs.map((p) => p.text).join('\n');
     expect(cleanedText).not.toMatch(/DATI ANAGRAFICI|raccolta n\. 526|Imposta di bollo/);
 
-    const kept = cleanStatuto(statuto(), ALL_OFF);
+    const kept = cleanText(samplePages(), ALL_OFF);
     expect(kept.stats).toMatchObject({ coverRemoved: false, marginNotes: 0, certificationRemoved: false });
     const keptText = kept.paragraphs.map((p) => p.text).join('\n');
     expect(keptText).toMatch(/DATI ANAGRAFICI/);
@@ -133,7 +133,7 @@ describe('cleanStatuto', () => {
   });
 
   it('restituisce un elenco vuoto se non c\'è testo', () => {
-    expect(cleanStatuto([], DEFAULT_CLEAN_OPTIONS).paragraphs).toEqual([]);
+    expect(cleanText([], DEFAULT_CLEAN_OPTIONS).paragraphs).toEqual([]);
   });
 });
 

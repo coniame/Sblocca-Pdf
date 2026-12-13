@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs>
+<linearGradient id="rimG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F7"/><stop offset="0.5" stop-color="#B9C1C6"/><stop offset="1" stop-color="#7D878D"/></linearGradient>
+<radialGradient id="faceG" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#3E474C"/><stop offset="1" stop-color="#1F2528"/></radialGradient>
+<linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D27A"/><stop offset="0.6" stop-color="#C99A2E"/><stop offset="1" stop-color="#8E6A1C"/></linearGradient>
+<linearGradient id="docG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1EBDD"/></linearGradient>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="7" cy="7" r="2.6" fill="#B3DBF1"/></pattern>
+</defs>
+<!-- Icona di Sblocca PDF: la rotella della cassaforte che apre il PDF, nello stile a fumetto dell interfaccia. -->
+<rect x="8" y="8" width="240" height="240" rx="54" fill="#43AEE3"/>
+<rect x="8" y="8" width="240" height="240" rx="54" fill="url(#dots)" opacity=".55"/>
+<!-- foglio PDF dietro la rotella -->
+<g stroke="#141414" stroke-width="6" stroke-linejoin="round">
+<path d="M150 26 L214 26 L234 46 L234 132 L150 132 Z" fill="url(#docG)" transform="rotate(10 192 79)"/>
+<path d="M214 26 L214 46 L234 46" fill="#D9D2C2" transform="rotate(10 192 79)"/>
+</g>
+<g transform="rotate(10 192 79)">
+<rect x="158" y="56" width="50" height="22" rx="4" fill="#D62839" stroke="#141414" stroke-width="4"/>
+<text x="183" y="73" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">PDF</text>
+<path d="M160 92 L222 92 M160 104 L218 104 M160 116 L206 116" stroke="#8A8F93" stroke-width="5" stroke-linecap="round"/>
+</g>
+<!-- scintille: la cassaforte scatta -->
+<g stroke="#141414" stroke-width="10" stroke-linecap="round"><path d="M40 52 L54 66 M30 92 L48 94 M76 30 L80 48"/></g>
+<g stroke="#FFD23F" stroke-width="5" stroke-linecap="round"><path d="M40 52 L54 66 M30 92 L48 94 M76 30 L80 48"/></g>
+<!-- rotella -->
+<circle cx="128" cy="142" r="82" fill="#141414"/>
+<circle cx="128" cy="142" r="74" fill="url(#rimG)"/>
+<circle cx="128" cy="142" r="66" fill="url(#faceG)" stroke="#141414" stroke-width="5"/>
+<g stroke="#E9EEF1" stroke-linecap="round"><line x1="128.0" y1="92.0" x2="128.0" y2="78.0" stroke-width="5"/><line x1="136.8" y1="86.7" x2="138.0" y2="78.8" stroke-width="2.4"/><line x1="145.3" y1="88.7" x2="147.8" y2="81.1" stroke-width="2.4"/><line x1="153.4" y1="92.1" x2="157.1" y2="85.0" stroke-width="2.4"/><line x1="160.9" y1="96.7" x2="165.6" y2="90.2" stroke-width="2.4"/><line x1="163.4" y1="106.6" x2="173.3" y2="96.7" stroke-width="5"/><line x1="173.3" y1="109.1" x2="179.8" y2="104.4" stroke-width="2.4"/><line x1="177.9" y1="116.6" x2="185.0" y2="112.9" stroke-width="2.4"/><line x1="181.3" y1="124.7" x2="188.9" y2="122.2" stroke-width="2.4"/><line x1="183.3" y1="133.2" x2="191.2" y2="132.0" stroke-width="2.4"/><line x1="178.0" y1="142.0" x2="192.0" y2="142.0" stroke-width="5"/><line x1="183.3" y1="150.8" x2="191.2" y2="152.0" stroke-width="2.4"/><line x1="181.3" y1="159.3" x2="188.9" y2="161.8" stroke-width="2.4"/><line x1="177.9" y1="167.4" x2="185.0" y2="171.1" stroke-width="2.4"/><line x1="173.3" y1="174.9" x2="179.8" y2="179.6" stroke-width="2.4"/><line x1="163.4" y1="177.4" x2="173.3" y2="187.3" stroke-width="5"/><line x1="160.9" y1="187.3" x2="165.6" y2="193.8" stroke-width="2.4"/><line x1="153.4" y1="191.9" x2="157.1" y2="199.0" stroke-width="2.4"/><line x1="145.3" y1="195.3" x2="147.8" y2="202.9" stroke-width="2.4"/><line x1="136.8" y1="197.3" x2="138.0" y2="205.2" stroke-width="2.4"/><line x1="128.0" y1="192.0" x2="128.0" y2="206.0" stroke-width="5"/><line x1="119.2" y1="197.3" x2="118.0" y2="205.2" stroke-width="2.4"/><line x1="110.7" y1="195.3" x2="108.2" y2="202.9" stroke-width="2.4"/><line x1="102.6" y1="191.9" x2="98.9" y2="199.0" stroke-width="2.4"/><line x1="95.1" y1="187.3" x2="90.4" y2="193.8" stroke-width="2.4"/><line x1="92.6" y1="177.4" x2="82.7" y2="187.3" stroke-width="5"/><line x1="82.7" y1="174.9" x2="76.2" y2="179.6" stroke-width="2.4"/><line x1="78.1" y1="167.4" x2="71.0" y2="171.1" stroke-width="2.4"/><line x1="74.7" y1="159.3" x2="67.1" y2="161.8" stroke-width="2.4"/><line x1="72.7" y1="150.8" x2="64.8" y2="152.0" stroke-width="2.4"/><line x1="78.0" y1="142.0" x2="64.0" y2="142.0" stroke-width="5"/><line x1="72.7" y1="133.2" x2="64.8" y2="132.0" stroke-width="2.4"/><line x1="74.7" y1="124.7" x2="67.1" y2="122.2" stroke-width="2.4"/><line x1="78.1" y1="116.6" x2="71.0" y2="112.9" stroke-width="2.4"/><line x1="82.7" y1="109.1" x2="76.2" y2="104.4" stroke-width="2.4"/><line x1="92.6" y1="106.6" x2="82.7" y2="96.7" stroke-width="5"/><line x1="95.1" y1="96.7" x2="90.4" y2="90.2" stroke-width="2.4"/><line x1="102.6" y1="92.1" x2="98.9" y2="85.0" stroke-width="2.4"/><line x1="110.7" y1="88.7" x2="108.2" y2="81.1" stroke-width="2.4"/><line x1="119.2" y1="86.7" x2="118.0" y2="78.8" stroke-width="2.4"/></g>
+<circle cx="128" cy="142" r="38" fill="url(#brassG)" stroke="#141414" stroke-width="6"/>
+<g fill="#6E5214"><circle cx="136.0" cy="112.1" r="3.2"/><circle cx="149.9" cy="120.1" r="3.2"/><circle cx="157.9" cy="134.0" r="3.2"/><circle cx="157.9" cy="150.0" r="3.2"/><circle cx="149.9" cy="163.9" r="3.2"/><circle cx="136.0" cy="171.9" r="3.2"/><circle cx="120.0" cy="171.9" r="3.2"/><circle cx="106.1" cy="163.9" r="3.2"/><circle cx="98.1" cy="150.0" r="3.2"/><circle cx="98.1" cy="134.0" r="3.2"/><circle cx="106.1" cy="120.1" r="3.2"/><circle cx="120.0" cy="112.1" r="3.2"/></g>
+<circle cx="128" cy="142" r="20" fill="#E2B64A" stroke="#141414" stroke-width="4"/>
+<path d="M116 132 Q124 124 134 126" fill="none" stroke="#FFF4C8" stroke-width="4" stroke-linecap="round"/>
+<path d="M78 94 Q98 74 124 70" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<!-- indice rosso -->
+<path d="M114 44 L142 44 L128 66 Z" fill="#D62839" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+<rect x="8" y="8" width="240" height="240" rx="54" fill="none" stroke="#141414" stroke-width="10"/>
+</svg>

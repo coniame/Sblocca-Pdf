@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Versione semplificata dell icona per 16-24 pixel: stessi elementi, tratti piu spessi e niente dettagli minuti. -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#43AEE3" stroke="#141414" stroke-width="16"/>
+  <path d="M150 22 L230 22 L230 130 L150 130 Z" fill="#FFFFFF" stroke="#141414" stroke-width="12" stroke-linejoin="round" transform="rotate(10 190 76)"/>
+  <rect x="160" y="50" width="56" height="28" fill="#D62839" transform="rotate(10 190 76)"/>
+  <circle cx="128" cy="142" r="88" fill="#141414"/>
+  <circle cx="128" cy="142" r="72" fill="#2A3135" stroke="#C9D0D4" stroke-width="12"/>
+  <g stroke="#E9EEF1" stroke-width="9" stroke-linecap="round"><line x1="128.0" y1="96.0" x2="128.0" y2="80.0"/><line x1="160.5" y1="109.5" x2="171.8" y2="98.2"/><line x1="174.0" y1="142.0" x2="190.0" y2="142.0"/><line x1="160.5" y1="174.5" x2="171.8" y2="185.8"/><line x1="128.0" y1="188.0" x2="128.0" y2="204.0"/><line x1="95.5" y1="174.5" x2="84.2" y2="185.8"/><line x1="82.0" y1="142.0" x2="66.0" y2="142.0"/><line x1="95.5" y1="109.5" x2="84.2" y2="98.2"/></g>
+  <circle cx="128" cy="142" r="32" fill="#E2B64A" stroke="#141414" stroke-width="12"/>
+  <path d="M106 36 L150 36 L128 66 Z" fill="#D62839" stroke="#141414" stroke-width="10" stroke-linejoin="round"/>
+</svg>

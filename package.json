@@ -1,7 +1,7 @@
 {
   "name": "sblocca-pdf",
   "productName": "Sblocca PDF",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Sblocca la copia dei PDF protetti e ne ricava il testo pulito da copiare.",
   "author": "Coniamé",
   "license": "UNLICENSED",
@@ -15,7 +15,9 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
     "dist": "npm run build:prod && electron-builder --publish never",
-    "build:prod": "node scripts/build.mjs --production"
+    "dist:portable": "npm run build:prod && electron-builder --win portable --publish never",
+    "build:prod": "node scripts/build.mjs --production",
+    "art": "electron scripts/make-art.mjs"
   },
   "build": {
     "appId": "it.coniame.sbloccapdf",
@@ -35,13 +37,37 @@
         "nsis",
         "zip"
       ],
+      "requestedExecutionLevel": "asInvoker",
       "legalTrademarks": "Sblocca PDF",
+      "icon": "build/icon.ico",
       "artifactName": "Sblocca-PDF-Portable-${version}-win.${ext}"
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Sblocca-PDF-Setup-${version}.${ext}"
+      "allowElevation": false,
+      "packElevateHelper": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "include": "build/installer.nsh",
+      "language": "1040",
+      "installerLanguages": [
+        "it_IT"
+      ],
+      "multiLanguageInstaller": true,
+      "differentialPackage": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sblocca PDF",
+      "uninstallDisplayName": "Sblocca PDF",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "artifactName": "Sblocca-PDF-Setup-${version}.${ext}",
+      "displayLanguageSelector": false
     },
     "mac": {
       "target": [
@@ -53,14 +79,16 @@
         }
       ],
       "category": "public.app-category.productivity",
-      "artifactName": "Sblocca-PDF-${version}-mac.${ext}"
+      "artifactName": "Sblocca-PDF-${version}-mac.${ext}",
+      "icon": "build/icon.png"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Office",
-      "artifactName": "Sblocca-PDF-${version}-linux.${ext}"
+      "artifactName": "Sblocca-PDF-${version}-linux.${ext}",
+      "icon": "build/icon.png"
     },
     "asarUnpack": [
       "node_modules/@neslinesli93/qpdf-wasm/**",
@@ -78,7 +106,10 @@
       "node_modules/tesseract.js-core/**",
       "node_modules/wasm-feature-detect/**",
       "node_modules/zlibjs/**"
-    ]
+    ],
+    "portable": {
+      "artifactName": "Sblocca-PDF-Portable-${version}.${ext}"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

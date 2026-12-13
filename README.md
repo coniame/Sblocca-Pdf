@@ -55,8 +55,10 @@ principale della pagina.
 Scarica l'ultima versione dalla pagina **Releases** del repository
 (<https://github.com/coniame/sblocca-pdf/releases/latest>) e scegli il file per il tuo sistema:
 
-- **Windows**: `Sblocca-PDF-Setup-x.y.z.exe` (installazione classica) oppure
-  `Sblocca-PDF-Portable-x.y.z-win.zip` (si estrae in una cartella e si avvia senza installare).
+- **Windows**: `Sblocca-PDF-Setup-x.y.z.exe`: un setup guidato in italiano che permette di scegliere il disco e la
+  cartella (proposta: `%LOCALAPPDATA%\Programs\Sblocca PDF`). Si installa solo per l'utente, senza chiedere i
+  permessi di amministratore. In alternativa `Sblocca-PDF-Portable-x.y.z-win.zip`, che si estrae in una cartella e si
+  avvia senza installare.
 - **Mac**: `Sblocca-PDF-x.y.z-mac.dmg`.
 - **Linux**: `Sblocca-PDF-x.y.z-linux.AppImage`.
 
@@ -105,7 +107,14 @@ npm install
 npm start          # compila e avvia l'app
 npm run check      # controllo tipi, lint e test
 npm run dist       # crea l'installer per il sistema in uso (cartella release/)
+npm run dist:portable  # solo Windows: crea anche l'eseguibile portatile in un unico .exe
+npm run art        # rigenera icone e immagini del setup da build/icon.svg, build/icon-small.svg e build/art/
 ```
+
+L'icona (`build/icon.svg`, con una versione semplificata per 16-24 pixel in `build/icon-small.svg`) è la stessa
+per programma, setup e disinstallazione. La barra laterale del setup riusa lo scassinatore disegnato in
+`src/renderer/index.html`: dopo averlo modificato, lancia `npm run art` e includi i file generati in `build/`.
+L'`.exe` portatile non viene pubblicato nelle Release perché è il formato che Defender segnala di più (vedi sopra).
 
 Struttura del codice:
 

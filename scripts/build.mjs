@@ -17,8 +17,8 @@ await Promise.all([
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    // qpdf carica il suo file .wasm da disco: resta in node_modules invece di essere incluso nel bundle.
-    external: ['electron', '@neslinesli93/qpdf-wasm'],
+    // qpdf e Tesseract caricano da disco i loro file .wasm e i worker: restano in node_modules, fuori dal bundle.
+    external: ['electron', '@neslinesli93/qpdf-wasm', 'tesseract.js'],
   }),
   build({
     ...common,

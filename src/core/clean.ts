@@ -74,7 +74,7 @@ function classify(kind: ParagraphKind, text: string): Paragraph {
   if (kind !== 'article') return { kind, text };
   for (const pattern of ARTICLE_PATTERNS) {
     const match = pattern.exec(text);
-    if (match) return { kind, text, heading: match[1].trim() };
+    if (match?.[1]) return { kind, text, heading: match[1].trim() };
   }
   return { kind: 'text', text };
 }
@@ -134,6 +134,7 @@ function kindOf(line: BodyLine): ParagraphKind {
  * a margine, poi ricuce le righe in paragrafi mantenendo la numerazione degli articoli.
  */
 export function cleanText(pages: readonly PdfPageText[], options: CleanOptions): CleanResult {
+  if (options.raw) return rawText(pages);
   const pageSegments: PageSegments[] = pages.map((page) => ({ page, segments: pageLines(page).flat() }));
   const repeated = repeatedBandKeys(pageSegments);
   const partLabels = new Set<string>();
@@ -229,6 +230,24 @@ export function cleanText(pages: readonly PdfPageText[], options: CleanOptions):
       marginNotes,
       coverRemoved,
       certificationRemoved,
+    },
+  };
+}
+
+/** Testo così com'è: una riga del PDF per paragrafo, senza togliere né ricucire nulla. */
+export function rawText(pages: readonly PdfPageText[]): CleanResult {
+  const paragraphs: Paragraph[] = pages.flatMap((page) =>
+    pageLines(page).map((line) => ({ kind: 'text' as const, text: line.map((s) => s.text).join(' ') })),
+  );
+  return {
+    paragraphs,
+    stats: {
+      pages: pages.length,
+      articles: 0,
+      headerLines: 0,
+      marginNotes: 0,
+      coverRemoved: false,
+      certificationRemoved: false,
     },
   };
 }

@@ -1,6 +1,14 @@
 import type { SaveResult, SbloccaApi, TextFormat } from '../core/api';
 import { cleanText, paragraphsToText } from '../core/clean';
-import { DEFAULT_CLEAN_OPTIONS, type CleanOptions, type CleanResult, type PdfAnalysis, type PdfStatus } from '../core/types';
+import { parsePageRange, selectPages } from '../core/pages';
+import type { CleanOptions, CleanResult } from '../core/types';
+import { ui } from './dom';
+import { isPendingUnlock, textPages, type Entry, type FileState } from './entry';
+import { openFind, refreshFind, setupFind } from './find';
+import { fitCracker, say, setPose } from './inspector';
+import { diagnosis, inspectorLine, STATE_LABEL, statsLine } from './messages';
+import { recognizePdf } from './ocr';
+import { loadCompact, loadOptions, saveCompact, saveOptions } from './prefs';
 
 declare global {
   interface Window {
@@ -9,77 +17,6 @@ declare global {
 }
 
 const api = window.sblocca;
-const STORAGE_KEY = 'sblocca-pdf:preferenze';
-const COMPACT_KEY = 'sblocca-pdf:senza-righe-vuote';
-
-type FileState = PdfStatus | 'loading' | 'error';
-
-interface Entry {
-  path: string;
-  name: string;
-  state: FileState;
-  analysis?: PdfAnalysis;
-  /** Testo pulito calcolato con le opzioni correnti. */
-  clean?: CleanResult;
-  error?: string;
-  /** Ultimo PDF sbloccato salvato. */
-  unlockedPath?: string;
-}
-
-const STATE_LABEL: Record<FileState, string> = {
-  loading: 'Lettura…',
-  locked: 'Sbloccato',
-  free: 'Nessun blocco',
-  password: 'Serve la password',
-  scan: 'Scansione',
-  error: 'Non leggibile',
-};
-
-function byId<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`Elemento mancante: #${id}`);
-  return el as T;
-}
-
-const ui = {
-  dropzone: byId<HTMLDivElement>('dropzone'),
-  pickFiles: byId<HTMLButtonElement>('pick-files'),
-  fileList: byId<HTMLUListElement>('file-list'),
-  filesEmpty: byId<HTMLParagraphElement>('files-empty'),
-  fileTemplate: byId<HTMLTemplateElement>('file-template'),
-  batch: byId<HTMLDivElement>('batch'),
-  unlockAll: byId<HTMLButtonElement>('unlock-all'),
-  batchFeedback: byId<HTMLParagraphElement>('batch-feedback'),
-  optCover: byId<HTMLInputElement>('opt-cover'),
-  optMargin: byId<HTMLInputElement>('opt-margin'),
-  optCert: byId<HTMLInputElement>('opt-cert'),
-  helpBtn: byId<HTMLButtonElement>('help-btn'),
-  help: byId<HTMLDialogElement>('help'),
-  helpClose: byId<HTMLButtonElement>('help-close'),
-  docCard: byId<HTMLElement>('doc-card'),
-  docName: byId<HTMLHeadingElement>('doc-name'),
-  docPath: byId<HTMLParagraphElement>('doc-path'),
-  docStatus: byId<HTMLSpanElement>('doc-status'),
-  docPages: byId<HTMLSpanElement>('doc-pages'),
-  docDiagnosis: byId<HTMLParagraphElement>('doc-diagnosis'),
-  unlockBtn: byId<HTMLButtonElement>('unlock-btn'),
-  copyBtn: byId<HTMLButtonElement>('copy-btn'),
-  saveDocxBtn: byId<HTMLButtonElement>('save-docx-btn'),
-  saveTxtBtn: byId<HTMLButtonElement>('save-txt-btn'),
-  feedback: byId<HTMLDivElement>('feedback'),
-  feedbackText: byId<HTMLParagraphElement>('feedback-text'),
-  feedbackActions: byId<HTMLDivElement>('feedback-actions'),
-  feedbackOpen: byId<HTMLButtonElement>('feedback-open'),
-  feedbackReveal: byId<HTMLButtonElement>('feedback-reveal'),
-  emptyState: byId<HTMLDivElement>('empty-state'),
-  skeleton: byId<HTMLDivElement>('skeleton'),
-  preview: byId<HTMLElement>('preview'),
-  previewStats: byId<HTMLParagraphElement>('preview-stats'),
-  previewBody: byId<HTMLDivElement>('preview-body'),
-  compactBtn: byId<HTMLButtonElement>('compact-btn'),
-  bubble: byId<HTMLDivElement>('inspector-bubble'),
-  caseEl: document.querySelector('.case') as HTMLElement,
-};
 
 const entries: Entry[] = [];
 let selectedPath: string | null = null;
@@ -92,157 +29,77 @@ let lastCreated: string | null = null;
 let analyzeQueue: Promise<void> = Promise.resolve();
 /** PDF appena sbloccato: lo scassinatore grida «SBLOCCATO!» una volta sola. */
 let justOpened: string | null = null;
+/** PDF per cui lo scassinatore sta gridando: cambiando PDF il grido smette. */
+let shoutingFor: string | null = null;
 let shoutTimer: number | undefined;
 /** Durata del grido prima che il fumetto torni alla frase normale. */
 const SHOUT_MS = 3500;
 /** Durata del saluto prima della chiusura del programma. */
 const FAREWELL_MS = 1800;
 
-// --- Preferenze -------------------------------------------------------------
-
-function loadOptions(): CleanOptions {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_CLEAN_OPTIONS };
-    const saved = JSON.parse(raw) as Partial<CleanOptions>;
-    return {
-      removeCover: saved.removeCover !== false,
-      removeMarginNotes: saved.removeMarginNotes !== false,
-      removeCertification: saved.removeCertification !== false,
-    };
-  } catch {
-    return { ...DEFAULT_CLEAN_OPTIONS };
-  }
-}
-
-function loadCompact(): boolean {
-  try {
-    return localStorage.getItem(COMPACT_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function saveCompact(): void {
-  try {
-    localStorage.setItem(COMPACT_KEY, String(compact));
-  } catch {
-    // Preferenza non salvabile: resta valida fino alla chiusura.
-  }
-}
-
-function saveOptions(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(options));
-  } catch {
-    // Preferenze non salvabili: restano valide fino alla chiusura.
-  }
-}
-
-// --- Fumetto dello scassinatore ------------------------------------------------
-
-/** Larghezza e altezza del disegno a grandezza piena (viewBox 400×480 disegnato largo 370px). */
-const CRACKER_WIDTH = 370;
-const CRACKER_HEIGHT = (CRACKER_WIDTH * 480) / 400;
-const MIN_CRACKER_SCALE = 0.45;
-
-/** Rimpicciolisce lo scassinatore perché cassaforte e rotella restino sempre visibili sotto il fumetto. */
-function fitCracker(): void {
-  const inspector = inspectorEl();
-  const speech = inspector?.querySelector<HTMLElement>('.speech');
-  if (!inspector || !speech || inspector.offsetParent === null) return;
-  const available = inspector.clientHeight - speech.offsetHeight;
-  const scale = Math.min(1, Math.max(MIN_CRACKER_SCALE, available / CRACKER_HEIGHT));
-  inspector.style.setProperty('--inspector-scale', scale.toFixed(3));
-}
-
-type Pose = 'work' | 'open' | 'wave';
-
-const inspectorEl = (): HTMLElement | null => ui.caseEl.querySelector<HTMLElement>('.inspector');
-
-/** Posa dello scassinatore: al lavoro sulla rotella, cassaforte aperta, oppure saluto. */
-function setPose(pose: Pose): void {
-  const inspector = inspectorEl();
-  inspector?.classList.toggle('is-open', pose === 'open');
-  inspector?.classList.toggle('is-waving', pose === 'wave');
-}
-
-function say(text: string, shout = false): void {
-  const p = ui.bubble.querySelector('.bubble-text');
-  ui.bubble.classList.toggle('is-shout', shout);
-  if (!p || p.textContent === text) return;
-  p.textContent = text;
-  // Fa ripartire l'animazione del fumetto.
-  ui.bubble.style.animation = 'none';
-  void ui.bubble.offsetWidth;
-  ui.bubble.style.animation = '';
-  fitCracker();
-}
-
-function inspectorLine(entry: Entry): string {
-  switch (entry.state) {
-    case 'loading':
-      return 'Ascolto gli ingranaggi…';
-    case 'locked':
-      return entry.unlockedPath ? 'Copia sbloccata al sicuro!' : 'Il testo è qui accanto: copialo pure.';
-    case 'free':
-      return 'Questa era già aperta. Il testo l’ho ripulito.';
-    case 'password':
-      return 'Qui non basta l’orecchio: serve la password.';
-    case 'scan':
-      return 'Dentro ci sono solo fotografie: per il testo serve l’OCR.';
-    case 'error':
-      return 'Questa cassaforte è rotta: il file non si legge.';
-  }
-}
-
-// --- Elenco dei PDF ------------------------------------------------------------
-
-const isPdf = (path: string): boolean => /\.pdf$/i.test(path);
-/** PDF con un blocco da togliere e non ancora sbloccato. */
-const isPendingUnlock = (e: Entry): boolean => (e.state === 'locked' || e.state === 'scan') && !e.unlockedPath;
 const selected = (): Entry | undefined => entries.find((e) => e.path === selectedPath);
-
-function addPaths(paths: readonly string[]): void {
-  const fresh = paths.filter(isPdf).filter((p) => !entries.some((e) => e.path === p));
-  const ignored = paths.length - paths.filter(isPdf).length;
-  if (ignored > 0) say(ignored === 1 ? 'Quello non è un PDF: lo lascio da parte.' : `${ignored} file non sono PDF: li lascio da parte.`);
-  if (fresh.length === 0) {
-    const existing = paths.find((p) => entries.some((e) => e.path === p));
-    if (existing) select(existing);
-    return;
-  }
-
-  for (const path of fresh) {
-    entries.push({ path, name: path.split(/[\\/]/).pop() ?? path, state: 'loading' });
-  }
-  select(fresh[0]);
-  renderList();
-  for (const path of fresh) analyzeQueue = analyzeQueue.then(() => analyze(path));
-}
-
-async function analyze(path: string): Promise<void> {
-  const entry = entries.find((e) => e.path === path);
-  if (!entry) return;
-  try {
-    const analysis = await api.analyze(path);
-    entry.analysis = analysis;
-    entry.state = analysis.status;
-    entry.name = analysis.name;
-    entry.clean = analysis.status === 'locked' || analysis.status === 'free' ? cleanText(analysis.pages, options) : undefined;
-    if (analysis.status === 'locked') justOpened = path;
-  } catch (error) {
-    entry.state = 'error';
-    entry.error = errorMessage(error);
-  }
-  renderList();
-  if (selectedPath === path) renderSelected();
-}
+const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function errorMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   // Electron antepone «Error invoking remote method '…': Error:» ai messaggi del processo principale.
   return text.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
+}
+
+/** Testo pulito del PDF, calcolato solo quando serve e tenuto finché opzioni o pagine non cambiano. */
+function cleanOf(entry: Entry): CleanResult | undefined {
+  const pages = textPages(entry);
+  if (!pages) return undefined;
+  if (!entry.clean) {
+    const range = parsePageRange(entry.range, pages.length) ?? {};
+    entry.clean = cleanText(selectPages(pages, range), options);
+  }
+  return entry.clean;
+}
+
+// --- Elenco dei PDF -------------------------------------------------------------
+
+function addPaths(paths: readonly string[]): void {
+  const fresh = paths.filter((p) => !entries.some((e) => e.path === p));
+  if (fresh.length === 0) {
+    const existing = paths.find((p) => entries.some((e) => e.path === p));
+    if (existing) select(existing);
+    return;
+  }
+  for (const path of fresh) {
+    entries.push({ path, name: path.split(/[\\/]/).pop() ?? path, state: 'loading', range: '' });
+  }
+  select(fresh[0] ?? '');
+  renderList();
+  for (const path of fresh) analyzeQueue = analyzeQueue.then(() => analyze(path));
+}
+
+async function analyze(path: string, password?: string): Promise<void> {
+  const entry = entries.find((e) => e.path === path);
+  if (!entry) return;
+  try {
+    const analysis = await api.analyze(path, password);
+    entry.analysis = analysis;
+    entry.state = analysis.status;
+    entry.name = analysis.name;
+    entry.wrongPassword = analysis.wrongPassword;
+    entry.password = analysis.status === 'password' ? undefined : password;
+    entry.clean = undefined;
+    if (analysis.status === 'locked') justOpened = path;
+  } catch (error) {
+    entry.state = 'error';
+    entry.error = errorMessage(error);
+  }
+  entry.progress = undefined;
+  renderList();
+  if (selectedPath === path) renderSelected();
+}
+
+function onProgress(path: string, page: number, total: number): void {
+  const entry = entries.find((e) => e.path === path);
+  if (!entry || entry.state !== 'loading') return;
+  entry.progress = { page, total, ocr: false };
+  if (selectedPath === path) renderProgress(entry);
 }
 
 function removeEntry(path: string): void {
@@ -300,61 +157,54 @@ function renderList(): void {
 
 // --- Scheda del PDF --------------------------------------------------------------
 
-function diagnosis(entry: Entry): string {
-  switch (entry.state) {
-    case 'loading':
-      return 'Sto leggendo il PDF…';
-    case 'locked':
-      return 'Il PDF aveva il divieto di copia, un semplice blocco nelle impostazioni del file: l’ho già sbloccato e il testo è tutto qui sotto. Con «Salva PDF sbloccato» ne salvi una copia libera.';
-    case 'free':
-      return 'Questo PDF non aveva restrizioni: non serve salvarne una copia sbloccata. Qui sotto trovi il testo già ripulito.';
-    case 'password':
-      return 'Questo PDF chiede una password anche solo per aprirlo: senza la password non si può sbloccare né leggere.';
-    case 'scan':
-      return 'È una scansione: il PDF contiene solo le immagini delle pagine, quindi non c’è testo da copiare. Puoi salvarne una copia sbloccata, ma per ricavare il testo serve un programma di OCR.';
-    case 'error':
-      return `Non riesco a leggere il file: ${entry.error ?? 'errore sconosciuto'}.`;
+function renderProgress(entry: Entry): void {
+  ui.docDiagnosis.textContent = diagnosis(entry);
+  ui.docProgress.hidden = !entry.progress;
+  if (entry.progress) {
+    ui.docProgress.max = entry.progress.total;
+    ui.docProgress.value = entry.progress.page;
   }
 }
 
-function paragraphCount(result: CleanResult): string {
-  const n = result.paragraphs.length;
-  return n === 1 ? '1 paragrafo' : `${n} paragrafi`;
-}
-
-function statsLine(result: CleanResult): string {
-  const s = result.stats;
-  const removed: string[] = [];
-  if (s.headerLines > 0) removed.push('intestazioni e piè di pagina');
-  if (s.coverRemoved) removed.push('copertina');
-  if (s.marginNotes > 0) removed.push(s.marginNotes === 1 ? '1 annotazione a margine' : `${s.marginNotes} annotazioni a margine`);
-  if (s.certificationRemoved) removed.push('attestazione finale');
-  const count = s.articles > 0 ? (s.articles === 1 ? '1 articolo' : `${s.articles} articoli`) : paragraphCount(result);
-  return removed.length > 0 ? `${count} · tolti: ${removed.join(', ')}` : count;
-}
-
 function renderPreview(result: CleanResult): void {
-  ui.previewBody.replaceChildren(
-    ...result.paragraphs.map((p) => {
-      const el = document.createElement('p');
-      el.className = `p-${p.kind}`;
-      if (p.kind === 'article' && p.heading && p.text.startsWith(p.heading)) {
-        const strong = document.createElement('strong');
-        strong.textContent = p.heading;
-        el.append(strong, p.text.slice(p.heading.length));
-      } else {
-        el.textContent = p.text;
-      }
-      return el;
-    }),
-  );
+  if (result.paragraphs.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'preview-empty';
+    empty.textContent = 'Nessun testo in queste pagine.';
+    ui.previewBody.replaceChildren(empty);
+  } else {
+    ui.previewBody.replaceChildren(
+      ...result.paragraphs.map((p) => {
+        const el = document.createElement('p');
+        el.className = `p-${p.kind}`;
+        if (p.kind === 'article' && p.heading && p.text.startsWith(p.heading)) {
+          const strong = document.createElement('strong');
+          strong.textContent = p.heading;
+          el.append(strong, p.text.slice(p.heading.length));
+        } else {
+          el.textContent = p.text;
+        }
+        return el;
+      }),
+    );
+  }
   ui.previewStats.textContent = statsLine(result);
   ui.previewBody.scrollTop = 0;
+  refreshFind();
+}
+
+function renderRange(entry: Entry): void {
+  const total = textPages(entry)?.length ?? 0;
+  if (document.activeElement !== ui.rangeInput) ui.rangeInput.value = entry.range;
+  const valid = parsePageRange(entry.range, total) !== null;
+  ui.rangeInput.setAttribute('aria-invalid', String(!valid));
+  ui.rangeError.hidden = valid;
+  ui.rangeError.textContent = valid ? '' : `Scrivi pagine tra 1 e ${total}, ad esempio 2-5.`;
 }
 
 function renderSelected(): void {
   const entry = selected();
-  ui.caseEl.classList.toggle('is-busy', entry?.state === 'loading');
+  ui.caseEl.classList.toggle('is-busy', entry?.state === 'loading' || entry?.progress?.ocr === true);
 
   setPose(entry && (entry.state === 'locked' || entry.state === 'free') ? 'open' : 'work');
   if (!entry) {
@@ -372,31 +222,49 @@ function renderSelected(): void {
   ui.docPath.textContent = entry.path;
   setChip(ui.docStatus, entry.unlockedPath ? 'unlocked' : entry.state);
   ui.docPages.hidden = !entry.analysis?.pageCount;
-  ui.docPages.textContent = entry.analysis ? `${entry.analysis.pageCount} pagine` : '';
-  ui.docDiagnosis.textContent = diagnosis(entry);
+  ui.docPages.textContent = entry.analysis
+    ? entry.analysis.pageCount === 1
+      ? '1 pagina'
+      : `${entry.analysis.pageCount} pagine`
+    : '';
+  renderProgress(entry);
 
-  const hasText = Boolean(entry.clean && entry.clean.paragraphs.length > 0);
-  ui.unlockBtn.disabled = entry.state !== 'locked' && entry.state !== 'scan';
+  const isPassword = entry.state === 'password';
+  ui.passwordForm.hidden = !isPassword;
+  ui.actions.hidden = isPassword || entry.state === 'error';
+  ui.passwordInput.setAttribute('aria-invalid', String(entry.wrongPassword === true));
+
+  const result = cleanOf(entry);
+  const hasText = Boolean(result && result.paragraphs.length > 0);
+  const ocrRunning = entry.progress?.ocr === true;
+  ui.unlockBtn.disabled = (entry.state !== 'locked' && entry.state !== 'scan') || ocrRunning;
+  ui.ocrBtn.hidden = entry.state !== 'scan' || Boolean(entry.ocrPages);
+  ui.ocrBtn.disabled = ocrRunning;
   ui.copyBtn.disabled = !hasText;
   ui.saveDocxBtn.disabled = !hasText;
   ui.saveTxtBtn.disabled = !hasText;
 
-  ui.skeleton.hidden = entry.state !== 'loading';
-  ui.preview.hidden = !hasText;
-  if (entry.clean && hasText) renderPreview(entry.clean);
+  ui.skeleton.hidden = entry.state !== 'loading' && !ocrRunning;
+  ui.preview.hidden = !result;
+  if (result) {
+    renderPreview(result);
+    renderRange(entry);
+  }
 
   if (justOpened === entry.path) {
     // Appena aperto: grida e poi torna alla frase normale.
     justOpened = null;
     say('SBLOCCATO!', true);
     window.clearTimeout(shoutTimer);
-    const path = entry.path;
+    shoutingFor = entry.path;
     shoutTimer = window.setTimeout(() => {
+      shoutingFor = null;
       const current = selected();
-      if (current?.path === path) say(inspectorLine(current));
+      if (current) say(inspectorLine(current));
     }, SHOUT_MS);
-  } else if (!ui.bubble.classList.contains('is-shout') || selected()?.path !== entry.path) {
+  } else if (shoutingFor !== entry.path) {
     window.clearTimeout(shoutTimer);
+    shoutingFor = null;
     say(inspectorLine(entry));
   }
 }
@@ -412,15 +280,14 @@ function showFeedback(result: SaveResult): void {
   ui.feedbackActions.hidden = lastCreated === null;
 }
 
-function showMessage(text: string): void {
-  showFeedback({ status: 'saved', message: text });
-}
+const showError = (message: string): void => showFeedback({ status: 'error', message });
 
 function hideFeedback(): void {
   ui.feedback.hidden = true;
   lastCreated = null;
 }
 
+/** Esegue un'azione lunga col pulsante occupato; un errore imprevisto diventa un messaggio, mai un silenzio. */
 async function withBusy(button: HTMLButtonElement, label: string, task: () => Promise<void>): Promise<void> {
   const original = button.textContent;
   button.disabled = true;
@@ -428,6 +295,9 @@ async function withBusy(button: HTMLButtonElement, label: string, task: () => Pr
   button.textContent = label;
   try {
     await task();
+  } catch (error) {
+    showError(`Qualcosa è andato storto: ${errorMessage(error)}.`);
+    say('Gli ingranaggi non cedono…');
   } finally {
     button.textContent = original;
     button.removeAttribute('aria-busy');
@@ -450,21 +320,57 @@ async function unlockSelected(): Promise<void> {
   });
 }
 
+async function recognizeSelected(): Promise<void> {
+  const entry = selected();
+  if (!entry || entry.state !== 'scan' || entry.progress) return;
+  hideFeedback();
+  entry.progress = { page: 0, total: entry.analysis?.pageCount ?? 0, ocr: true };
+  renderSelected();
+  try {
+    entry.ocrPages = await recognizePdf(api, entry.path, entry.password, (page, total) => {
+      entry.progress = { page, total, ocr: true };
+      if (selectedPath === entry.path) renderProgress(entry);
+    });
+    entry.clean = undefined;
+  } catch (error) {
+    showError(`Impossibile riconoscere il testo: ${errorMessage(error)}.`);
+  } finally {
+    entry.progress = undefined;
+    if (selectedPath === entry.path) renderSelected();
+  }
+}
+
+async function submitPassword(event: SubmitEvent): Promise<void> {
+  event.preventDefault();
+  const entry = selected();
+  const password = ui.passwordInput.value;
+  if (!entry || entry.state !== 'password' || password === '') return;
+  ui.passwordInput.value = '';
+  entry.state = 'loading';
+  renderList();
+  renderSelected();
+  await analyze(entry.path, password);
+  // analyze() aggiorna lo stato: se la password era sbagliata si riprova subito.
+  if ((entry.state as FileState) === 'password') ui.passwordInput.focus();
+}
+
 function copySelected(): void {
   const entry = selected();
-  if (!entry?.clean || ui.copyBtn.disabled) return;
-  api.copyText(paragraphsToText(entry.clean.paragraphs, '\n', !compact));
-  showMessage('Testo copiato negli appunti: incollalo dove ti serve con Ctrl+V.');
+  const result = entry && cleanOf(entry);
+  if (!result || ui.copyBtn.disabled) return;
+  api.copyText(paragraphsToText(result.paragraphs, '\n', !compact));
+  showFeedback({ status: 'saved', message: 'Testo copiato negli appunti: incollalo dove ti serve con Ctrl+V.' });
   say('Copiato! Ora incollalo dove vuoi.');
 }
 
 async function saveSelected(format: TextFormat, button: HTMLButtonElement): Promise<void> {
   const entry = selected();
-  if (!entry?.clean || button.disabled) return;
+  const result = entry && cleanOf(entry);
+  if (!entry || !result || button.disabled) return;
   await withBusy(button, 'Salvataggio…', async () => {
-    const result = await api.saveText(entry.path, entry.clean?.paragraphs ?? [], format, compact);
-    showFeedback(result);
-    if (result.status === 'saved') say(format === 'docx' ? 'Eccolo in Word, titoli in grassetto.' : 'Testo salvato.');
+    const saved = await api.saveText(entry.path, result.paragraphs, format, compact);
+    showFeedback(saved);
+    if (saved.status === 'saved') say(format === 'docx' ? 'Eccolo in Word, titoli in grassetto.' : 'Testo salvato.');
   });
 }
 
@@ -482,33 +388,48 @@ async function unlockAll(): Promise<void> {
         entry.unlockedPath = result.path;
         done++;
       } else {
-        failed.push(entry.name);
+        failed.push(`${entry.name} (${result.message.replace(/^[^:]*:\s*/, '').replace(/\.$/, '')})`);
       }
       renderList();
     }
     const saved = done === 1 ? '1 copia sbloccata salvata' : `${done} copie sbloccate salvate`;
     ui.batchFeedback.textContent =
-      failed.length === 0
-        ? `${saved} accanto agli originali.`
-        : `${saved}; non riuscito: ${failed.join(', ')}.`;
+      failed.length === 0 ? `${saved} accanto agli originali.` : `${saved}; non riuscito: ${failed.join('; ')}.`;
     ui.batchFeedback.classList.toggle('is-error', failed.length > 0);
     say(failed.length === 0 ? 'Clic, clic, clic: tutte aperte!' : 'Qualcuna ha resistito.');
   });
   renderList();
 }
 
-// --- Opzioni di pulizia -------------------------------------------------------
+// --- Opzioni di pulizia e intervallo di pagine ----------------------------------
+
+function renderOptions(): void {
+  ui.optRaw.checked = options.raw;
+  ui.optCover.checked = options.removeCover;
+  ui.optMargin.checked = options.removeMarginNotes;
+  ui.optCert.checked = options.removeCertification;
+  for (const input of [ui.optCover, ui.optMargin, ui.optCert]) input.disabled = options.raw;
+}
 
 function applyOptions(): void {
   options = {
+    raw: ui.optRaw.checked,
     removeCover: ui.optCover.checked,
     removeMarginNotes: ui.optMargin.checked,
     removeCertification: ui.optCert.checked,
   };
-  saveOptions();
-  for (const entry of entries) {
-    if (entry.analysis && entry.clean) entry.clean = cleanText(entry.analysis.pages, options);
-  }
+  saveOptions(options);
+  renderOptions();
+  // Il testo si ricalcola solo quando un PDF viene mostrato.
+  for (const entry of entries) entry.clean = undefined;
+  renderSelected();
+}
+
+function applyRange(): void {
+  const entry = selected();
+  if (!entry) return;
+  entry.range = ui.rangeInput.value;
+  entry.clean = undefined;
   renderSelected();
 }
 
@@ -519,15 +440,22 @@ function renderCompact(): void {
 
 function toggleCompact(): void {
   compact = !compact;
-  saveCompact();
+  saveCompact(compact);
   renderCompact();
   hideFeedback();
 }
 
 // --- Trascinamento e tasti ----------------------------------------------------
 
-function droppedPaths(event: DragEvent): string[] {
-  return [...(event.dataTransfer?.files ?? [])].map((file) => api.pathForFile(file)).filter((p) => p !== '');
+async function dropPaths(event: DragEvent): Promise<void> {
+  const dropped = [...(event.dataTransfer?.files ?? [])].map((file) => api.pathForFile(file)).filter((p) => p !== '');
+  if (dropped.length === 0) return;
+  const pdfs = await api.expandPaths(dropped);
+  if (pdfs.length === 0) {
+    say(dropped.length === 1 ? 'Lì dentro non c’è nessun PDF.' : 'Tra questi non c’è nessun PDF.');
+    return;
+  }
+  addPaths(pdfs);
 }
 
 function setupDragAndDrop(): void {
@@ -549,23 +477,27 @@ function setupDragAndDrop(): void {
     event.preventDefault();
     depth = 0;
     ui.dropzone.classList.remove('is-over');
-    const paths = droppedPaths(event);
-    if (paths.length > 0) addPaths(paths);
+    dropPaths(event).catch((error: unknown) => say(`Non riesco ad aprirli: ${errorMessage(error)}.`));
   });
 }
 
 function setupKeyboard(): void {
   document.addEventListener('keydown', (event) => {
     if (ui.help.open) return;
+    const ctrl = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
     if (event.key === 'F1') {
       event.preventDefault();
       ui.help.showModal();
-    } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'o') {
+    } else if (ctrl && !event.shiftKey && key === 'o') {
       event.preventDefault();
       void pick();
-    } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'c') {
+    } else if (ctrl && event.shiftKey && key === 'c') {
       event.preventDefault();
       copySelected();
+    } else if (ctrl && !event.shiftKey && key === 'f' && !ui.preview.hidden) {
+      event.preventDefault();
+      openFind();
     }
   });
 }
@@ -577,14 +509,15 @@ async function pick(): Promise<void> {
 
 // --- Avvio --------------------------------------------------------------------
 
-ui.optCover.checked = options.removeCover;
-ui.optMargin.checked = options.removeMarginNotes;
-ui.optCert.checked = options.removeCertification;
-for (const input of [ui.optCover, ui.optMargin, ui.optCert]) input.addEventListener('change', applyOptions);
+renderOptions();
+for (const input of [ui.optRaw, ui.optCover, ui.optMargin, ui.optCert]) input.addEventListener('change', applyOptions);
 
 ui.pickFiles.addEventListener('click', () => void pick());
 ui.compactBtn.addEventListener('click', toggleCompact);
+ui.rangeInput.addEventListener('input', applyRange);
 ui.unlockBtn.addEventListener('click', () => void unlockSelected());
+ui.ocrBtn.addEventListener('click', () => void recognizeSelected());
+ui.passwordForm.addEventListener('submit', (event) => void submitPassword(event));
 ui.copyBtn.addEventListener('click', copySelected);
 ui.saveDocxBtn.addEventListener('click', () => void saveSelected('docx', ui.saveDocxBtn));
 ui.saveTxtBtn.addEventListener('click', () => void saveSelected('txt', ui.saveTxtBtn));
@@ -592,7 +525,7 @@ ui.unlockAll.addEventListener('click', () => void unlockAll());
 ui.feedbackOpen.addEventListener('click', async () => {
   if (!lastCreated) return;
   const error = await api.openFile(lastCreated);
-  if (error) showFeedback({ status: 'error', message: `Impossibile aprire il file: ${error}` });
+  if (error) showError(`Impossibile aprire il file: ${error}`);
 });
 ui.feedbackReveal.addEventListener('click', () => {
   if (lastCreated) api.showInFolder(lastCreated);
@@ -603,7 +536,13 @@ ui.help.addEventListener('click', (event) => {
   if (event.target === ui.help) ui.help.close();
 });
 
+api.onProgress(onProgress);
 api.onFarewell(() => {
+  // Con «riduci movimento» il programma si chiude subito, senza l'animazione del saluto.
+  if (prefersReducedMotion()) {
+    api.closeNow();
+    return;
+  }
   window.clearTimeout(shoutTimer);
   document.body.classList.add('is-leaving');
   setPose('wave');
@@ -614,6 +553,7 @@ api.onFarewell(() => {
 new ResizeObserver(fitCracker).observe(ui.caseEl);
 setupDragAndDrop();
 setupKeyboard();
+setupFind();
 renderCompact();
 renderList();
 renderSelected();

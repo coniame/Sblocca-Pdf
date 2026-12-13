@@ -1,21 +1,37 @@
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import { IPC, type SaveMode, type SaveResult, type TextFormat } from '../core/api';
 import { paragraphsToText } from '../core/clean';
+import { MAX_TEXT_CHARS } from '../core/limits';
 import { textFileName, unlockedFileName, withoutClash } from '../core/names';
 import type { Paragraph } from '../core/types';
+import { expandToPdfs } from './files';
+import { recognizePage, stopOcr } from './ocr';
 import { analyzePdf } from './pdf';
 import { unlockPdf } from './unlock';
-import { parseParagraphs, parsePdfPath, parseSaveMode, parseTextFormat } from './validate';
+import {
+  parseImage,
+  parseParagraphs,
+  parsePassword,
+  parsePaths,
+  parsePdfPath,
+  parseSaveMode,
+  parseTextFormat,
+} from './validate';
+import { loadWindowState, trackWindowState } from './window-state';
 import { paragraphsToDocx } from './word';
 
+/**
+ * File e cartelle che l'utente ha scelto o trascinato: solo questi si possono leggere.
+ * Così l'interfaccia, anche se compromessa, non può chiedere di leggere altri file del disco.
+ */
+const allowedPaths = new Set<string>();
 /** PDF letti: solo su questi l'interfaccia può chiedere sblocco e salvataggi. */
-const knownSources = new Map<string, { name: string; folder: string }>();
+const knownSources = new Map<string, { name: string; folder: string; password?: string }>();
 /** File creati dal programma: si possono aprire o mostrare nella cartella. */
 const createdFiles = new Set<string>();
-const MAX_CLIPBOARD_CHARS = 20_000_000;
 /** Se l'interfaccia non risponde, il programma si chiude comunque dopo questo tempo. */
 const FAREWELL_TIMEOUT_MS = 3500;
 /** Chiusura chiesta dal menu (Esci / Cmd+Q): dopo il saluto il programma deve uscire davvero. */
@@ -25,17 +41,25 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 const isKnownFile = (path: unknown): path is string =>
   typeof path === 'string' && (knownSources.has(path) || createdFiles.has(path));
 
-function source(path: unknown): { path: string; name: string; folder: string } {
+function source(path: unknown): { path: string; name: string; folder: string; password?: string } {
   const p = parsePdfPath(path);
   const info = knownSources.get(p);
   if (!info) throw new Error('PDF non valido: aggiungilo di nuovo.');
   return { path: p, ...info };
 }
 
+function allowedPdf(path: unknown): string {
+  const p = parsePdfPath(path);
+  if (!allowedPaths.has(p)) throw new Error('Questo PDF non è stato scelto: aggiungilo di nuovo.');
+  return p;
+}
+
 function createWindow(): BrowserWindow {
+  const saved = loadWindowState();
   const win = new BrowserWindow({
     width: 1180,
     height: 820,
+    ...saved?.bounds,
     minWidth: 720,
     minHeight: 560,
     title: 'Sblocca PDF',
@@ -50,6 +74,8 @@ function createWindow(): BrowserWindow {
     },
   });
 
+  if (saved?.maximized) win.maximize();
+  trackWindowState(win);
   win.once('ready-to-show', () => win.show());
 
   // Prima di chiudere lo scassinatore saluta: l'interfaccia avvisa quando ha finito.
@@ -127,6 +153,15 @@ const samePath = (a: string, b: string): boolean =>
     ? resolve(a).toLowerCase() === resolve(b).toLowerCase()
     : resolve(a) === resolve(b);
 
+/** Ogni errore diventa un risultato da mostrare: l'interfaccia non resta mai senza risposta. */
+async function safely(task: () => Promise<SaveResult>, failure: string): Promise<SaveResult> {
+  try {
+    return await task();
+  } catch (error) {
+    return { status: 'error', message: `${failure}: ${errorText(error)}.` };
+  }
+}
+
 async function unlock(win: BrowserWindow | null, rawPath: unknown, mode: SaveMode): Promise<SaveResult> {
   const pdf = source(rawPath);
   const suggested = unlockedFileName(pdf.name);
@@ -141,13 +176,9 @@ async function unlock(win: BrowserWindow | null, rawPath: unknown, mode: SaveMod
   if (samePath(target, pdf.path)) {
     return { status: 'error', message: 'Scegli un nome diverso dall’originale: l’originale resta com’è.' };
   }
-  try {
-    await unlockPdf(pdf.path, target);
-    createdFiles.add(target);
-    return { status: 'saved', message: `PDF sbloccato salvato in ${target}`, path: target };
-  } catch (error) {
-    return { status: 'error', message: `Impossibile sbloccare ${pdf.name}: ${errorText(error)}.` };
-  }
+  await unlockPdf(pdf.path, target, pdf.password);
+  createdFiles.add(target);
+  return { status: 'saved', message: `PDF sbloccato salvato in ${target}`, path: target };
 }
 
 async function saveText(
@@ -169,18 +200,14 @@ async function saveText(
     filter,
   );
   if (!target) return { status: 'cancelled', message: '' };
-  try {
-    if (format === 'docx') {
-      await writeFile(target, await paragraphsToDocx(paragraphs, pdf.name.replace(/\.pdf$/i, ''), compact));
-    } else {
-      // BOM e a capo di Windows: il Blocco note mostra bene accenti e righe.
-      await writeFile(target, '\uFEFF' + paragraphsToText(paragraphs, '\r\n', !compact), 'utf8');
-    }
-    createdFiles.add(target);
-    return { status: 'saved', message: `Testo salvato in ${target}`, path: target };
-  } catch (error) {
-    return { status: 'error', message: `Impossibile salvare il testo: ${errorText(error)}.` };
+  if (format === 'docx') {
+    await writeFile(target, await paragraphsToDocx(paragraphs, pdf.name.replace(/\.pdf$/i, ''), compact));
+  } else {
+    // BOM e a capo di Windows: il Blocco note mostra bene accenti e righe.
+    await writeFile(target, '\uFEFF' + paragraphsToText(paragraphs, '\r\n', !compact), 'utf8');
   }
+  createdFiles.add(target);
+  return { status: 'saved', message: `Testo salvato in ${target}`, path: target };
 }
 
 function registerIpc(): void {
@@ -192,32 +219,60 @@ function registerIpc(): void {
       filters: [{ name: 'Documenti PDF', extensions: ['pdf'] }],
     };
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
-    return result.canceled ? [] : result.filePaths;
+    if (result.canceled) return [];
+    for (const path of result.filePaths) allowedPaths.add(path);
+    return result.filePaths;
   });
 
-  ipcMain.handle(IPC.analyze, async (_event, rawPath: unknown) => {
-    const path = parsePdfPath(rawPath);
-    const analysis = await analyzePdf(path);
-    knownSources.set(path, { name: analysis.name, folder: analysis.folder });
+  ipcMain.on(IPC.allowDropped, (_event, path: unknown) => {
+    if (typeof path === 'string' && path !== '') allowedPaths.add(path);
+  });
+
+  ipcMain.handle(IPC.expandPaths, async (_event, raw: unknown) => {
+    const pdfs = await expandToPdfs(parsePaths(raw).filter((p) => allowedPaths.has(p)));
+    for (const path of pdfs) allowedPaths.add(path);
+    return pdfs;
+  });
+
+  ipcMain.handle(IPC.analyze, async (event, rawPath: unknown, rawPassword: unknown) => {
+    const path = allowedPdf(rawPath);
+    const password = parsePassword(rawPassword);
+    const analysis = await analyzePdf(path, password, (page, total) => {
+      if (!event.sender.isDestroyed()) event.sender.send(IPC.progress, path, page, total);
+    });
+    if (analysis.status !== 'password') {
+      knownSources.set(path, { name: analysis.name, folder: analysis.folder, password });
+    }
     return analysis;
   });
 
+  ipcMain.handle(IPC.readPdf, async (_event, rawPath: unknown) => new Uint8Array(await readFile(source(rawPath).path)));
+
+  ipcMain.handle(IPC.ocrPage, (_event, png: unknown) => recognizePage(parseImage(png)));
+
   ipcMain.handle(IPC.unlock, (event, path: unknown, mode: unknown) =>
-    unlock(BrowserWindow.fromWebContents(event.sender), path, parseSaveMode(mode)),
+    safely(
+      () => unlock(BrowserWindow.fromWebContents(event.sender), path, parseSaveMode(mode)),
+      'Impossibile sbloccare il PDF',
+    ),
   );
 
   ipcMain.handle(IPC.saveText, (event, path: unknown, paragraphs: unknown, format: unknown, compact: unknown) =>
-    saveText(
-      BrowserWindow.fromWebContents(event.sender),
-      path,
-      parseParagraphs(paragraphs),
-      parseTextFormat(format),
-      compact === true,
+    safely(
+      () =>
+        saveText(
+          BrowserWindow.fromWebContents(event.sender),
+          path,
+          parseParagraphs(paragraphs),
+          parseTextFormat(format),
+          compact === true,
+        ),
+      'Impossibile salvare il testo',
     ),
   );
 
   ipcMain.on(IPC.copyText, (_event, text: unknown) => {
-    if (typeof text !== 'string' || text.length > MAX_CLIPBOARD_CHARS) return;
+    if (typeof text !== 'string' || text.length > MAX_TEXT_CHARS) return;
     clipboard.writeText(process.platform === 'win32' ? text.replace(/\r?\n/g, '\r\n') : text);
   });
 
@@ -242,6 +297,10 @@ void app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   quitRequested = true;
+});
+
+app.on('will-quit', () => {
+  void stopOcr();
 });
 
 app.on('window-all-closed', () => {

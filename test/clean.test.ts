@@ -3,7 +3,7 @@ import { cleanText, paragraphsToText } from '../src/core/clean';
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions, type PdfPageText } from '../src/core/types';
 import { item, page, PAGE_HEIGHT, PAGE_WIDTH } from './helpers';
 
-const ALL_OFF: CleanOptions = { removeCover: false, removeMarginNotes: false, removeCertification: false };
+const ALL_OFF: CleanOptions = { raw: false, removeCover: false, removeMarginNotes: false, removeCertification: false };
 
 const cover = (): PdfPageText => ({
   number: 1,
@@ -92,7 +92,7 @@ describe('cleanText', () => {
       '23) CONSULTAZIONE SCRITTA E CONSENSO ESPRESSO PER ISCRITTO',
     ]);
     expect(stats.articles).toBe(5);
-    expect(articles[4].text).toBe(
+    expect(articles[4]?.text).toBe(
       '23) CONSULTAZIONE SCRITTA E CONSENSO ESPRESSO PER ISCRITTO - Salvo quanto previsto le decisioni sono prese per iscritto.',
     );
   });

@@ -1,0 +1,40 @@
+/* Testata */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  background: var(--banner);
+  border-bottom: 4px solid var(--ink);
+}
+
+.masthead-title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--surface);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+.masthead-tagline {
+  margin: 0;
+  font-weight: 800;
+}
+
+.masthead-author {
+  margin-left: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--ink);
+  font-weight: 700;
+}
+
+.masthead-help {
+  align-self: center;
+  margin-left: auto;
+}

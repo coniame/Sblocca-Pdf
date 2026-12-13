@@ -1,0 +1,302 @@
+/* Pannelli, elenco dei PDF e opzioni */
+
+.panel {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.sources {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.section-title {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-warm);
+  transition: background-color 0.15s;
+}
+
+.dropzone.is-over {
+  background: #fff3c4;
+}
+
+.dropzone-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sources-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.option-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  align-items: start;
+}
+
+/* Elenco dei PDF */
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.file-list:empty {
+  display: none;
+}
+
+.file {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface-warm);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.file:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.file.is-selected {
+  background: var(--surface);
+  box-shadow:
+    3px 3px 0 var(--ink),
+    inset 6px 0 0 var(--blue);
+}
+
+.file-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-name {
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.file-remove {
+  flex: none;
+  width: 36px;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-remove:hover {
+  background: var(--red-soft);
+}
+
+/* Etichette di stato */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 1px var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.chip-plain::before {
+  display: none;
+}
+
+.chip[data-status='locked']::before,
+.chip[data-status='free']::before {
+  background: var(--green);
+}
+
+.chip[data-status='locked'],
+.chip[data-status='free'] {
+  background: var(--green-soft);
+}
+
+/* Copia sbloccata già salvata. */
+.chip[data-status='unlocked'] {
+  background: var(--yellow);
+}
+
+.chip[data-status='unlocked']::before {
+  background: var(--surface);
+}
+
+.chip[data-status='scan'] {
+  background: var(--blue-soft);
+}
+
+.chip[data-status='scan']::before {
+  background: var(--blue);
+}
+
+.chip[data-status='password'],
+.chip[data-status='error'] {
+  background: #ece6d6;
+}
+
+.chip[data-status='password']::before,
+.chip[data-status='error']::before {
+  background: var(--ink);
+}
+
+.chip[data-status='loading']::before {
+  border-style: dashed;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sblocco di più file e opzioni */
+
+.batch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.batch-feedback {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--success);
+}
+
+.batch-feedback.is-error {
+  color: #8c1220;
+}
+
+.batch-feedback:empty {
+  display: none;
+}
+
+.clean-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: 3px dashed var(--ink);
+}
+
+.clean-options legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+
+/* Con «Testo così com'è» le altre opzioni non contano: restano visibili ma spente. */
+.check:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

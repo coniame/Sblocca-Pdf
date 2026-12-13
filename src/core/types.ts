@@ -34,25 +34,30 @@ export interface PdfAnalysis {
   pageCount: number;
   /** Pagine con il testo e le posizioni: vuoto se il PDF chiede la password. */
   pages: PdfPageText[];
+  /** Vero se la password data non era quella giusta. */
+  wrongPassword?: boolean;
 }
 
 export interface CleanOptions {
-  /** Toglie la pagina iniziale del Registro Imprese con dati anagrafici e indice. */
+  /** Testo così com'è, riga per riga: nessuna pulizia e nessuna ricucitura. */
+  raw: boolean;
+  /** Toglie la pagina iniziale di riepilogo con dati anagrafici e indice. */
   removeCover: boolean;
-  /** Toglie le annotazioni scritte nei margini (es. «All. "A" alla raccolta n. ...»). */
+  /** Toglie le annotazioni scritte nei margini, fuori dalla colonna del testo. */
   removeMarginNotes: boolean;
   /** Toglie l'attestazione finale di conformità e bollo. */
   removeCertification: boolean;
 }
 
 export const DEFAULT_CLEAN_OPTIONS: CleanOptions = {
+  raw: false,
   removeCover: true,
   removeMarginNotes: true,
   removeCertification: true,
 };
 
 export type ParagraphKind =
-  /** Titolo centrato, es. «STATUTO» o «TITOLO I». */
+  /** Titolo centrato, es. «TITOLO I». */
   | 'title'
   /** Inizio di un articolo, es. «1) DENOMINAZIONE - ...». */
   | 'article'
@@ -70,11 +75,27 @@ export interface Paragraph {
 export interface CleanStats {
   pages: number;
   articles: number;
-  /** Righe della fascia del Registro Imprese tolte. */
-  registryLines: number;
+  /** Righe di intestazione e piè di pagina tolte. */
+  headerLines: number;
   marginNotes: number;
   coverRemoved: boolean;
   certificationRemoved: boolean;
+}
+
+/** Parola riconosciuta dall'OCR, in pixel dell'immagine (origine in alto a sinistra). */
+export interface OcrWord {
+  text: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** Riga riconosciuta dall'OCR: le sue parole, nell'ordine di lettura. */
+export interface OcrLine {
+  words: OcrWord[];
+  /** Fondo della riga, in pixel: tutte le parole stanno su questa altezza. */
+  bottom: number;
 }
 
 export interface CleanResult {

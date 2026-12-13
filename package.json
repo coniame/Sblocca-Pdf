@@ -1,8 +1,8 @@
 {
   "name": "sblocca-pdf",
   "productName": "Sblocca PDF",
-  "version": "1.0.0",
-  "description": "Sblocca gli statuti in PDF del Registro Imprese e ne ricava il testo pulito da copiare.",
+  "version": "1.1.0",
+  "description": "Sblocca la copia dei PDF protetti e ne ricava il testo pulito da copiare.",
   "author": "Coniamé",
   "license": "UNLICENSED",
   "private": true,
@@ -26,21 +26,22 @@
     },
     "files": [
       "dist/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/tesseract.js-core/tesseract-core-*lstm.{js,wasm,wasm.js}",
+      "!node_modules/@tesseract.js-data/ita/4.0.0/**"
     ],
     "win": {
       "target": [
         "nsis",
-        "portable"
-      ]
+        "zip"
+      ],
+      "legalTrademarks": "Sblocca PDF",
+      "artifactName": "Sblocca-PDF-Portable-${version}-win.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "Sblocca-PDF-Setup-${version}.${ext}"
-    },
-    "portable": {
-      "artifactName": "Sblocca-PDF-Portable-${version}.${ext}"
     },
     "mac": {
       "target": [
@@ -62,7 +63,21 @@
       "artifactName": "Sblocca-PDF-${version}-linux.${ext}"
     },
     "asarUnpack": [
-      "node_modules/**"
+      "node_modules/@neslinesli93/qpdf-wasm/**",
+      "node_modules/@tesseract.js-data/**",
+      "node_modules/tesseract.js/**",
+      "node_modules/bmp-js/**",
+      "node_modules/idb-keyval/**",
+      "node_modules/is-url/**",
+      "node_modules/node-fetch/**",
+      "node_modules/whatwg-url/**",
+      "node_modules/tr46/**",
+      "node_modules/webidl-conversions/**",
+      "node_modules/opencollective-postinstall/**",
+      "node_modules/regenerator-runtime/**",
+      "node_modules/tesseract.js-core/**",
+      "node_modules/wasm-feature-detect/**",
+      "node_modules/zlibjs/**"
     ]
   },
   "devDependencies": {
@@ -82,6 +97,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@neslinesli93/qpdf-wasm": "^0.3.1"
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "@tesseract.js-data/ita": "^1.0.0",
+    "tesseract.js": "^7.0.0"
   }
 }

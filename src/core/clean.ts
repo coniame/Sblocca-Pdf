@@ -1,7 +1,7 @@
 import { findBodyColumn, isInMargin, pageLines, type BodyColumn, type Segment } from './layout';
 import type { CleanOptions, CleanResult, Paragraph, ParagraphKind, PdfPageText } from './types';
 
-/** Righe della fascia che il Registro Imprese stampa in testa e in fondo a ogni pagina. */
+/** Righe di intestazione e piè di pagina dalla forma nota (es. richiesta, archivio, data di aggiornamento, «2 di 17»). */
 const REGISTRY_PATTERNS: readonly RegExp[] = [
   /^Richiesta:\s*\S+\s+del\s+\d{1,2}\/\d{1,2}\/\d{4}$/i,
   /^Registro Imprese\s*-\s*Archivio Ufficiale delle\s*C\.?\s*C\.?\s*I\.?\s*A\.?\s*A\.?$/i,
@@ -52,7 +52,7 @@ function inBand(segment: Segment, page: PdfPageText): boolean {
   return segment.y >= page.height * TOP_BAND || segment.y <= page.height * BOTTOM_BAND;
 }
 
-/** Pagina iniziale del Registro Imprese con i dati anagrafici e l'indice. */
+/** Pagina iniziale di riepilogo con i dati anagrafici e l'indice. */
 export function isCoverPage(segments: readonly Segment[]): boolean {
   const texts = segments.map((s) => s.text);
   const has = (re: RegExp): boolean => texts.some((t) => re.test(t));
@@ -74,7 +74,7 @@ function classify(kind: ParagraphKind, text: string): Paragraph {
   if (kind !== 'article') return { kind, text };
   for (const pattern of ARTICLE_PATTERNS) {
     const match = pattern.exec(text);
-    if (match) return { kind, text, heading: match[1].trim() };
+    if (match?.[1]) return { kind, text, heading: match[1].trim() };
   }
   return { kind: 'text', text };
 }
@@ -89,7 +89,7 @@ function isShort(line: BodyLine): boolean {
   return line.right < line.column.right - width * 0.15;
 }
 
-/** Riga centrata e in maiuscolo, come «STATUTO». */
+/** Riga centrata e in maiuscolo, come un titolo. */
 function isCenteredTitle(line: BodyLine): boolean {
   const width = line.column.right - line.column.left;
   const center = (line.left + line.right) / 2;
@@ -130,16 +130,16 @@ function kindOf(line: BodyLine): ParagraphKind {
 }
 
 /**
- * Ricava il testo pulito di uno statuto scaricato dal Registro Imprese: toglie la fascia in testa
- * e in fondo alle pagine, la copertina e le annotazioni a margine, poi ricuce le righe in paragrafi
- * mantenendo la numerazione degli articoli.
+ * Ricava il testo pulito di un PDF: toglie intestazioni e piè di pagina, la copertina e le annotazioni
+ * a margine, poi ricuce le righe in paragrafi mantenendo la numerazione degli articoli.
  */
-export function cleanStatuto(pages: readonly PdfPageText[], options: CleanOptions): CleanResult {
+export function cleanText(pages: readonly PdfPageText[], options: CleanOptions): CleanResult {
+  if (options.raw) return rawText(pages);
   const pageSegments: PageSegments[] = pages.map((page) => ({ page, segments: pageLines(page).flat() }));
   const repeated = repeatedBandKeys(pageSegments);
   const partLabels = new Set<string>();
 
-  let registryLines = 0;
+  let headerLines = 0;
   let marginNotes = 0;
   let coverRemoved = false;
   const lines: BodyLine[] = [];
@@ -162,9 +162,9 @@ export function cleanStatuto(pages: readonly PdfPageText[], options: CleanOption
       if (PART_PATTERN.test(segment.text)) {
         partLabels.add(segment.text);
         if (!partStarts.has(lines.length)) partStarts.set(lines.length, segment.text);
-        registryLines++;
+        headerLines++;
       } else if (REGISTRY_PATTERNS.some((re) => re.test(segment.text)) || repeated.has(repeatKey(segment.text))) {
-        registryLines++;
+        headerLines++;
       } else {
         body.push(segment);
       }
@@ -226,10 +226,28 @@ export function cleanStatuto(pages: readonly PdfPageText[], options: CleanOption
     stats: {
       pages: pages.length,
       articles: result.filter((p) => p.kind === 'article').length,
-      registryLines,
+      headerLines,
       marginNotes,
       coverRemoved,
       certificationRemoved,
+    },
+  };
+}
+
+/** Testo così com'è: una riga del PDF per paragrafo, senza togliere né ricucire nulla. */
+export function rawText(pages: readonly PdfPageText[]): CleanResult {
+  const paragraphs: Paragraph[] = pages.flatMap((page) =>
+    pageLines(page).map((line) => ({ kind: 'text' as const, text: line.map((s) => s.text).join(' ') })),
+  );
+  return {
+    paragraphs,
+    stats: {
+      pages: pages.length,
+      articles: 0,
+      headerLines: 0,
+      marginNotes: 0,
+      coverRemoved: false,
+      certificationRemoved: false,
     },
   };
 }

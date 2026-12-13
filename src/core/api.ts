@@ -1,9 +1,14 @@
-import type { Paragraph, PdfAnalysis } from './types';
+import type { OcrLine, Paragraph, PdfAnalysis } from './types';
 
 /** Canali IPC tra interfaccia e processo principale. */
 export const IPC = {
   pickPdfs: 'dialog:pick-pdfs',
+  allowDropped: 'file:allow-dropped',
+  expandPaths: 'file:expand',
   analyze: 'pdf:analyze',
+  progress: 'pdf:progress',
+  readPdf: 'pdf:read',
+  ocrPage: 'pdf:ocr-page',
   unlock: 'pdf:unlock',
   saveText: 'text:save',
   copyText: 'clipboard:write',
@@ -26,11 +31,20 @@ export interface SaveResult {
   path?: string;
 }
 
-/** API esposta all'interfaccia tramite il preload (`window.statuti`). */
-export interface StatutiApi {
+/** API esposta all'interfaccia tramite il preload (`window.sblocca`). */
+export interface SbloccaApi {
+  /** Dialogo di scelta: restituisce i PDF scelti. */
   pickPdfs(): Promise<string[]>;
-  /** Legge il PDF: stato della protezione e testo con le posizioni. */
-  analyze(path: string): Promise<PdfAnalysis>;
+  /** PDF contenuti nei file e nelle cartelle trascinati nella finestra. */
+  expandPaths(paths: string[]): Promise<string[]>;
+  /** Legge il PDF: stato della protezione e testo con le posizioni; `password` per i PDF che la chiedono. */
+  analyze(path: string, password?: string): Promise<PdfAnalysis>;
+  /** Avanzamento della lettura di un PDF. */
+  onProgress(listener: (path: string, page: number, total: number) => void): void;
+  /** Contenuto del PDF, per disegnarne le pagine prima dell'OCR. */
+  readPdf(path: string): Promise<Uint8Array>;
+  /** Riconosce il testo dell'immagine di una pagina. */
+  ocrPage(png: Uint8Array): Promise<OcrLine[]>;
   /** Salva una copia del PDF senza restrizioni. */
   unlock(path: string, mode: SaveMode): Promise<SaveResult>;
   /** Salva il testo pulito in Word o in testo semplice; con `compact` senza righe vuote. */

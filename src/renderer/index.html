@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:"
     />
     <title>Sblocca PDF</title>
     <link rel="stylesheet" href="app.css" />
@@ -25,7 +25,8 @@
     <linearGradient id="crBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D27A"></stop><stop offset="0.6" stop-color="#C99A2E"></stop><stop offset="1" stop-color="#8E6A1C"></stop></linearGradient>
       </defs>
     </svg>
-    <a class="skip-link" href="#pick-files">Vai alla scelta degli statuti</a>
+    <a class="skip-link" href="#pick-files">Vai alla scelta dei PDF</a>
+    <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
 
     <header class="masthead">
       <h1 class="masthead-title">Sblocca PDF</h1>
@@ -42,9 +43,9 @@
       </div>
       <div class="help-body">
         <section>
-          <h3>1. Porta lo statuto</h3>
+          <h3>1. Porta il PDF</h3>
           <p>
-            Trascina uno o più PDF scaricati dal Registro Imprese nel riquadro a sinistra, oppure premi
+            Trascina uno o più PDF protetti (o una cartella che li contiene) nel riquadro a sinistra, oppure premi
             <strong>Scegli PDF</strong>. Il programma li sblocca subito: se la copia era vietata, lo scassinatore apre
             la cassaforte e il testo compare nell’anteprima.
           </p>
@@ -53,36 +54,48 @@
           <h3>2. PDF sbloccato</h3>
           <p>
             <strong>Salva PDF sbloccato</strong> salva una copia identica del PDF senza il divieto di copia e di stampa.
-            Ti propone la cartella dello statuto e il nome <q>… - sbloccato.pdf</q>; l’originale non viene toccato. Con
-            più statuti in elenco, <strong>Salva tutti sbloccati</strong> li salva tutti accanto ai loro originali.
+            Ti propone la cartella dell’originale e il nome <q>… - sbloccato.pdf</q>; l’originale non viene toccato. Con
+            più PDF in elenco, <strong>Salva tutti sbloccati</strong> li salva tutti accanto ai loro originali.
           </p>
         </section>
         <section>
           <h3>3. Testo pulito</h3>
           <p>
-            Sotto vedi il testo già pronto: senza la fascia del Registro Imprese in testa e in fondo alle pagine, con le
-            righe ricucite in paragrafi, le parole spezzate a fine riga riunite e la numerazione degli articoli
-            conservata. <strong>Copia tutto</strong> lo mette negli appunti, pronto da incollare nell’atto; puoi anche
-            salvarlo in Word (con i titoli degli articoli in grassetto) o in un file di testo. Con
-            <strong>Togli righe vuote</strong> il testo resta compatto, senza righe vuote tra gli articoli.
+            Sotto vedi il testo già pronto: senza intestazioni e piè di pagina ripetuti, con le righe ricucite in
+            paragrafi, le parole spezzate a fine riga riunite e la numerazione di articoli e punti conservata.
+            <strong>Copia tutto</strong> lo mette negli appunti, pronto da incollare dove ti serve; puoi anche salvarlo
+            in Word (con i titoli in grassetto) o in un file di testo. Con <strong>Togli righe vuote</strong> il testo
+            resta compatto, senza righe vuote tra i paragrafi.
           </p>
         </section>
         <section>
           <h3>4. Cosa togliere</h3>
           <ul>
-            <li><strong>Copertina</strong>: la prima pagina con dati anagrafici e indice.</li>
-            <li><strong>Annotazioni a margine</strong>: ad esempio <q>All. "A" alla raccolta n. …</q>.</li>
-            <li><strong>Attestazione finale</strong>: bollo e conformità della copia informatica.</li>
+            <li><strong>Copertina</strong>: la prima pagina di riepilogo, con dati e indice.</li>
+            <li><strong>Annotazioni a margine</strong>: le note scritte fuori dalla colonna del testo.</li>
+            <li><strong>Attestazione finale</strong>: la dichiarazione di conformità della copia in fondo al documento.</li>
           </ul>
-          <p>La fascia del Registro Imprese si toglie sempre.</p>
+          <p>
+            Intestazioni e piè di pagina ripetuti si tolgono sempre. Se la pulizia non va bene per il tuo documento
+            (ad esempio testo su due colonne o tabelle), scegli <strong>Testo così com’è</strong>: ottieni le righe del
+            PDF senza alcuna modifica.
+          </p>
+          <p>
+            In <strong>Pagine</strong>, sopra l’anteprima, puoi scegliere quali pagine tenere: <q>3</q>, <q>2-5</q>,
+            <q>4-</q> (dalla quarta in poi). Il testo copiato e salvato segue la scelta.
+          </p>
         </section>
         <section>
           <h3>Casi particolari</h3>
           <ul>
-            <li><strong>Serve la password</strong>: il PDF non si apre senza; non si può sbloccare.</li>
             <li>
-              <strong>Scansione</strong>: il PDF contiene solo le immagini delle pagine. Lo sblocco funziona, ma il
-              testo va riconosciuto con l’OCR (Ricerca Atti lo fa con «Leggi i PDF scansionati»).
+              <strong>Serve la password</strong>: il PDF non si apre senza. Se la conosci, scrivila nella scheda: il
+              programma lo apre, ne mostra il testo e può salvarne una copia che non la chiede più.
+            </li>
+            <li>
+              <strong>Scansione</strong>: il PDF contiene solo le immagini delle pagine. Lo sblocco funziona e
+              <strong>Riconosci il testo</strong> lo legge con l’OCR, senza internet. Rileggi il risultato: l’OCR
+              può sbagliare qualche lettera.
             </li>
           </ul>
         </section>
@@ -91,6 +104,7 @@
           <ul>
             <li><kbd>Ctrl</kbd> + <kbd>O</kbd> sceglie i PDF.</li>
             <li><kbd>Ctrl</kbd> + <kbd>Maiusc</kbd> + <kbd>C</kbd> copia il testo pulito.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>F</kbd> cerca nel testo; <kbd>Invio</kbd> va al risultato successivo.</li>
             <li><kbd>F1</kbd> apre questo aiuto.</li>
           </ul>
         </section>
@@ -99,9 +113,9 @@
 
     <div class="layout">
       <aside class="sources panel" aria-labelledby="sources-title">
-        <h2 id="sources-title" class="section-title">Statuti</h2>
+        <h2 id="sources-title" class="section-title">I tuoi PDF</h2>
         <div id="dropzone" class="dropzone">
-          <p class="dropzone-hint">Trascina qui gli statuti in PDF</p>
+          <p class="dropzone-hint">Trascina qui i PDF da sbloccare</p>
           <div class="dropzone-actions">
             <button type="button" id="pick-files" class="btn btn-secondary btn-small" aria-keyshortcuts="Control+O">
               Scegli PDF
@@ -109,8 +123,8 @@
           </div>
         </div>
 
-        <ul id="file-list" class="file-list" aria-label="Statuti aggiunti"></ul>
-        <p id="files-empty" class="sources-empty">Nessuno statuto aggiunto.</p>
+        <ul id="file-list" class="file-list" aria-label="PDF aggiunti"></ul>
+        <p id="files-empty" class="sources-empty">Nessun PDF aggiunto.</p>
 
         <div id="batch" class="batch" hidden>
           <button type="button" id="unlock-all" class="btn btn-ghost btn-small">Salva tutti sbloccati</button>
@@ -120,6 +134,11 @@
 
         <fieldset class="clean-options">
           <legend class="section-title">Pulizia del testo</legend>
+          <label class="check">
+            <input type="checkbox" id="opt-raw" aria-describedby="opt-raw-help" />
+            <span>Testo così com’è</span>
+          </label>
+          <p id="opt-raw-help" class="option-help">Nessuna pulizia: le righe del PDF come sono.</p>
           <label class="check">
             <input type="checkbox" id="opt-cover" checked />
             <span>Togli la copertina</span>
@@ -133,7 +152,7 @@
             <span>Togli l’attestazione finale</span>
           </label>
           <p class="option-help">
-            La fascia del Registro Imprese si toglie sempre e le righe vengono ricucite in paragrafi.
+            Intestazioni e piè di pagina ripetuti si tolgono sempre e le righe vengono ricucite in paragrafi.
           </p>
         </fieldset>
       </aside>
@@ -150,9 +169,18 @@
               <span id="doc-pages" class="chip chip-plain"></span>
             </div>
           </div>
-          <p id="doc-diagnosis" class="doc-diagnosis"></p>
+          <p id="doc-diagnosis" class="doc-diagnosis" aria-live="polite"></p>
+          <progress id="doc-progress" class="doc-progress" aria-label="Avanzamento" hidden></progress>
 
-          <div class="actions">
+          <form id="password-form" class="password-form" hidden>
+            <label for="password-input" class="password-label">Password del PDF</label>
+            <div class="password-row">
+              <input type="password" id="password-input" class="text-input" autocomplete="off" required />
+              <button type="submit" class="btn btn-primary btn-small">Apri</button>
+            </div>
+          </form>
+
+          <div id="actions" class="actions">
             <section class="action" aria-labelledby="action-unlock-title">
               <h3 id="action-unlock-title" class="action-title">PDF sbloccato</h3>
               <p class="action-help">Il PDF è già sbloccato: salvane una copia identica, senza divieto di copia e di stampa.</p>
@@ -162,8 +190,9 @@
             </section>
             <section class="action" aria-labelledby="action-text-title">
               <h3 id="action-text-title" class="action-title">Testo pulito</h3>
-              <p class="action-help">Pronto da incollare nell’atto, oppure da salvare.</p>
+              <p class="action-help">Pronto da incollare dove ti serve, oppure da salvare.</p>
               <div class="action-buttons">
+                <button type="button" id="ocr-btn" class="btn btn-primary" hidden>Riconosci il testo</button>
                 <button type="button" id="copy-btn" class="btn btn-primary btn-yellow" aria-keyshortcuts="Control+Shift+C">
                   Copia tutto
                 </button>
@@ -185,10 +214,10 @@
         <div class="case">
           <div class="case-files">
             <div id="empty-state" class="empty-state">
-              <p class="empty-title">Porta uno statuto scaricato dal Registro Imprese.</p>
+              <p class="empty-title">Porta un PDF che non ti lascia copiare il testo.</p>
               <p>
                 Trascinalo nel riquadro a sinistra o premi «Scegli PDF». Potrai salvarne una copia sbloccata oppure
-                copiarne il testo già ripulito dalla fascia del Registro, con gli articoli numerati.
+                copiarne il testo già ripulito da intestazioni e piè di pagina, con i paragrafi ricuciti.
               </p>
             </div>
 
@@ -203,19 +232,41 @@
             <article id="preview" class="preview" aria-labelledby="preview-title" hidden>
               <header class="preview-head">
                 <h2 id="preview-title" class="section-title">Anteprima del testo pulito</h2>
-                <button type="button" id="compact-btn" class="btn btn-ghost btn-small toggle" aria-pressed="false">
-                  Togli righe vuote
-                </button>
+                <div class="preview-tools">
+                  <button type="button" id="find-btn" class="btn btn-ghost btn-small" aria-keyshortcuts="Control+F">Cerca</button>
+                  <label class="range">
+                    <span>Pagine</span>
+                    <input
+                      type="text"
+                      id="range-input"
+                      class="text-input range-input"
+                      inputmode="numeric"
+                      placeholder="tutte"
+                      aria-describedby="range-error"
+                    />
+                  </label>
+                  <button type="button" id="compact-btn" class="btn btn-ghost btn-small toggle" aria-pressed="false">
+                    Togli righe vuote
+                  </button>
+                </div>
                 <p id="preview-stats" class="preview-stats"></p>
+                <p id="range-error" class="range-error" hidden></p>
+                <div id="find-bar" class="find-bar" role="search" hidden>
+                  <input type="search" id="find-input" class="text-input" aria-label="Cerca nel testo" placeholder="Cerca nel testo" />
+                  <span id="find-count" class="find-count" aria-live="polite"></span>
+                  <button type="button" id="find-prev" class="btn btn-ghost btn-small" aria-label="Risultato precedente">↑</button>
+                  <button type="button" id="find-next" class="btn btn-ghost btn-small" aria-label="Risultato successivo">↓</button>
+                  <button type="button" id="find-close" class="btn btn-ghost btn-small" aria-label="Chiudi la ricerca">×</button>
+                </div>
               </header>
-              <div id="preview-body" class="preview-body" tabindex="0" aria-label="Testo pulito dello statuto"></div>
+              <div id="preview-body" class="preview-body" tabindex="0" aria-label="Testo pulito del PDF"></div>
             </article>
           </div>
 
           <div class="inspector" aria-hidden="true">
             <div class="speech">
               <div id="inspector-bubble" class="bubble">
-                <p class="bubble-text">Portami uno statuto: la cassaforte la apro io.</p>
+                <p class="bubble-text">Portami un PDF bloccato: la cassaforte la apro io.</p>
               </div>
             </div>
               <svg class="cracker" viewBox="0 0 400 480" focusable="false">

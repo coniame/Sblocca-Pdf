@@ -1,0 +1,140 @@
+/* Tema a fumetto: contorni neri spessi, ombre piene e retino a puntini. */
+:root {
+  color-scheme: light;
+
+  --ink: #141414;
+  /* Palette azzurra: testata azzurro cielo, fondo a pois celestino pastello. */
+  --banner: #43aee3;
+  --paper: #e8f5fc;
+  --dots: #b3dbf1;
+  --surface: #ffffff;
+  --surface-warm: #f2f9fd;
+  --yellow: #ffd23f;
+  --red: #d62839;
+  --red-dark: #b01e2d;
+  --blue: #3fa7d6;
+  --muted: #4a4a4a;
+  --marker: #ffe14d;
+  --marker-current: #ff8a3d;
+  --success: #1e6b3a;
+  --focus: #1f5fa8;
+  --green: #2f9e5b;
+  --green-soft: #d6f2df;
+  --red-soft: #ffd9dd;
+  --blue-soft: #d8efff;
+  --blue-dark: #1f6f99;
+
+  --font-ui: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-comic: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+
+  --border: 3px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-small: 3px 3px 0 var(--ink);
+  --radius: 12px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dots) 1.4px, transparent 1.6px);
+  background-size: 12px 12px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Testo letto dagli screen reader ma invisibile a schermo. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-input {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.text-input[aria-invalid='true'] {
+  border-color: var(--red);
+  background: var(--red-soft);
+}

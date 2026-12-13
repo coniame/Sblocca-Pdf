@@ -1,0 +1,184 @@
+/* Scheda del PDF */
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.doc-title {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.doc-name {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+.doc-path {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.doc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.doc-chips .chip {
+  font-size: 0.8125rem;
+}
+
+.doc-diagnosis {
+  margin: 0;
+  max-width: 80ch;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--space-3);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-warm);
+}
+
+.action-title {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.action-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+}
+
+.action-buttons .btn-primary {
+  min-height: 52px;
+}
+
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.btn-yellow:hover:not(:disabled) {
+  background: #ffdf6e;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--green-soft);
+  animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.feedback.is-error {
+  background: #ffe3e6;
+}
+
+.feedback-text {
+  flex: 1 1 260px;
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.feedback.is-error .feedback-text {
+  color: #8c1220;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.doc-progress {
+  width: 100%;
+  max-width: 480px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--surface);
+}
+
+.doc-progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+.doc-progress::-webkit-progress-value {
+  background: var(--blue);
+  transition: width 0.2s ease;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface-warm);
+}
+
+.password-label {
+  font-weight: 800;
+}
+
+.password-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.password-row .text-input {
+  flex: 1 1 220px;
+  max-width: 360px;
+}

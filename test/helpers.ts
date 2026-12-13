@@ -18,7 +18,7 @@ export function item(text: string, x: number, y: number, width = text.length * 4
   return { str: text, x, y, width, height };
 }
 
-/** Fascia del Registro Imprese come compare in testa e in fondo a ogni pagina. */
+/** Intestazione e piè di pagina ripetuti in testa e in fondo a ogni pagina. */
 export function registryBand(page: number, total: number): PdfTextItem[] {
   return [
     item('Richiesta: AB12CD34 del 18/02/2025', 26, 819),

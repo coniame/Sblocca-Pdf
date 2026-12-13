@@ -29,14 +29,36 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm run dist -- ${{ matrix.target }}
+      # Su Windows, se il repository ha le credenziali di Azure Artifact Signing, gli eseguibili vengono firmati:
+      # un programma firmato viene segnalato molto meno da Windows Defender e SmartScreen.
+      - name: Installer
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
+          SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
+          SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
+          SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+        run: |
+          args=(${{ matrix.target }})
+          if [[ "${{ matrix.target }}" == "--win" && -n "$AZURE_CLIENT_SECRET" && -n "$SIGN_ACCOUNT" ]]; then
+            args+=(
+              "-c.win.azureSignOptions.endpoint=$SIGN_ENDPOINT"
+              "-c.win.azureSignOptions.codeSigningAccountName=$SIGN_ACCOUNT"
+              "-c.win.azureSignOptions.certificateProfileName=$SIGN_PROFILE"
+              "-c.win.azureSignOptions.publisherName=$SIGN_PUBLISHER"
+            )
+          fi
+          npm run dist -- "${args[@]}"
       - uses: actions/upload-artifact@v7
         with:
           name: sblocca-pdf-${{ runner.os }}
           path: |
             release/*.exe
+            release/*.zip
             release/*.dmg
             release/*.AppImage
           if-no-files-found: error

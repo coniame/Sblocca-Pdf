@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { findBodyColumn, isInMargin, pageLines } from '../src/core/layout';
+import type { PdfTextItem } from '../src/core/types';
 import { bodyLine, item, PAGE_HEIGHT, PAGE_WIDTH } from './helpers';
+
+/** Primo tratto della prima riga di una pagina con questi pezzi di testo. */
+function firstSegment(items: PdfTextItem[]) {
+  const segment = pageLines({ number: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, items })[0]?.[0];
+  if (!segment) throw new Error('nessun tratto');
+  return segment;
+}
 
 describe('pageLines', () => {
   it('unisce le parole della stessa riga e separa la nota a margine', () => {
@@ -20,27 +28,19 @@ describe('pageLines', () => {
   });
 
   it('inserisce lo spazio tra pezzi distanti senza spazio esplicito', () => {
-    const [[segment]] = pageLines({
-      number: 1,
-      width: PAGE_WIDTH,
-      height: PAGE_HEIGHT,
-      items: [item('art.', 100, 700, 15, 8), item('2479', 119, 700, 20, 8)],
-    });
+    const segment = firstSegment([item('art.', 100, 700, 15, 8), item('2479', 119, 700, 20, 8)]);
     expect(segment.text).toBe('art. 2479');
   });
 });
 
 describe('findBodyColumn', () => {
   it('trova i margini del testo e riconosce ciò che sta fuori', () => {
-    const segments = [700, 688, 676, 664, 652].map((y) => {
-      const [[s]] = pageLines({ number: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, items: [bodyLine('testo del corpo', y)] });
-      return s;
-    });
+    const segments = [700, 688, 676, 664, 652].map((y) => firstSegment([bodyLine('testo del corpo', y)]));
     const column = findBodyColumn(segments);
     expect(column).toMatchObject({ left: 100, right: 420, lineGap: 12 });
-    const [[note]] = pageLines({ number: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, items: [item('nota', 442, 700)] });
+    const note = firstSegment([item('nota', 442, 700)]);
     expect(isInMargin(note, column!)).toBe(true);
-    expect(isInMargin(segments[0], column!)).toBe(false);
+    expect(isInMargin(firstSegment([bodyLine('testo del corpo', 700)]), column!)).toBe(false);
   });
 
   it('non decide con troppo poco testo', () => {

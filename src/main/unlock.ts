@@ -14,10 +14,10 @@ let jobCounter = 0;
 
 /**
  * Toglie le restrizioni del PDF (copia, stampa, modifica) con qpdf, senza toccare il contenuto.
- * Funziona sui PDF che si aprono senza password: quelli con password vengono riconosciuti prima,
- * in lettura. Il file originale non viene modificato.
+ * Per i PDF che chiedono una password di apertura serve `password`: la copia salvata non la chiede più.
+ * Il file originale non viene modificato.
  */
-export async function unlockPdf(source: string, target: string): Promise<void> {
+export async function unlockPdf(source: string, target: string, password?: string): Promise<void> {
   const engine = await qpdf();
   const job = ++jobCounter;
   const input = `/in-${job}.pdf`;
@@ -31,11 +31,14 @@ export async function unlockPdf(source: string, target: string): Promise<void> {
   try {
     let code: number;
     try {
-      code = engine.callMain(['--decrypt', input, output]);
+      const args = password === undefined ? ['--decrypt'] : [`--password=${password}`, '--decrypt'];
+      code = engine.callMain([...args, input, output]);
     } catch (error) {
       throw new Error('qpdf si è fermato: il PDF potrebbe essere danneggiato', { cause: error });
     }
-    if (!QPDF_OK.has(code)) throw new Error('il PDF è danneggiato o non si apre senza password');
+    if (!QPDF_OK.has(code)) throw new Error(
+        password === undefined ? 'il PDF è danneggiato o non si apre senza password' : 'il PDF è danneggiato o la password non è giusta',
+      );
     await writeFile(target, fs.readFile(output));
   } finally {
     for (const path of [input, output]) {

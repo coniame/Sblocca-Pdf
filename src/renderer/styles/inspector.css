@@ -1,0 +1,282 @@
+/* Il fumetto: la coda, disegnata con il personaggio, scende fino alla bocca. */
+.speech {
+  position: relative;
+  z-index: 3;
+  width: 240px;
+  margin: 0 var(--space-2) 14px 0;
+}
+
+.bubble {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.bubble-text {
+  margin: 0;
+  font-family: var(--font-comic);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+
+
+
+/* Lo scassinatore: con una mano gira la rotella, con l'altra ascolta gli ingranaggi con lo stetoscopio. */
+.cracker {
+  display: block;
+  /* Si rimpicciolisce per stare intero nello spazio disponibile: lo calcola app.ts. */
+  width: calc(370px * var(--inspector-scale, 1));
+  height: auto;
+  margin-top: -20px;
+  overflow: visible;
+}
+
+.cracker .speech-tail {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+
+.cracker .dial {
+  transform-box: view-box;
+  transform-origin: 288px 352px;
+  animation: dial 4.5s ease-in-out infinite;
+}
+
+.cracker .turning-hand {
+  transform-box: view-box;
+  transform-origin: 236px 372px;
+  animation: twist 4.5s ease-in-out infinite;
+}
+
+.cracker .click {
+  opacity: 0;
+  animation: click 4.5s infinite;
+}
+
+.cracker .click-2 {
+  animation-delay: 0.08s;
+}
+
+.cracker .click-3 {
+  animation-delay: 0.16s;
+}
+
+.cracker .brow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brow 4.5s ease-in-out infinite;
+}
+
+/* Pose: al lavoro (predefinita), cassaforte aperta, saluto prima della chiusura. */
+.cracker .arm-wave,
+.cracker .face-happy {
+  display: none;
+}
+
+.is-open .cracker .arm-wave,
+.is-open .cracker .face-happy,
+.is-waving .cracker .arm-wave,
+.is-waving .cracker .face-happy {
+  display: inline;
+}
+
+.is-open .cracker .arm-dial,
+.is-open .cracker .arm-steth,
+.is-open .cracker .face-focus,
+.is-open .cracker .clicks,
+.is-waving .cracker .arm-dial,
+.is-waving .cracker .arm-steth,
+.is-waving .cracker .face-focus,
+.is-waving .cracker .clicks {
+  display: none;
+}
+
+/* Lo sportello ruota sui cardini a destra e mostra il documento che brilla. */
+.cracker .door {
+  transform-box: view-box;
+  transform-origin: 382px 374px;
+  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.is-open .cracker .door {
+  transform: scaleX(0.16) skewY(-12deg);
+}
+
+.cracker .rays {
+  opacity: 0;
+}
+
+.is-open .cracker .rays {
+  animation: rays 1.4s ease-in-out 0.4s infinite;
+}
+
+.is-open .cracker .arm-wave {
+  transform-box: view-box;
+  transform-origin: 60px 330px;
+  animation: cheer 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.cracker .wave-forearm {
+  transform-box: view-box;
+  transform-origin: 42px 236px;
+}
+
+.is-waving .cracker .wave-forearm {
+  animation: wave 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes rays {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cheer {
+  from {
+    transform: rotate(-35deg);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+/* «SBLOCCATO!» gridato nel fumetto. */
+.bubble.is-shout .bubble-text {
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--red);
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+/* In chiusura lo scassinatore si fa vedere anche nelle finestre strette, per salutare. */
+@media (max-width: 1100px) {
+  .is-leaving .inspector {
+    display: flex;
+    position: fixed;
+    right: var(--space-4);
+    bottom: 0;
+    z-index: 50;
+    width: 300px;
+    margin: 0;
+    --inspector-scale: 0.7;
+  }
+}
+
+/* Durante la lettura la rotella gira più svelta. */
+.is-busy .cracker .dial,
+.is-busy .cracker .turning-hand,
+.is-busy .cracker .click,
+.is-busy .cracker .brow {
+  animation-duration: 1.8s;
+}
+
+@keyframes dial {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(80deg);
+  }
+  36% {
+    transform: rotate(80deg);
+  }
+  62% {
+    transform: rotate(-45deg);
+  }
+  72% {
+    transform: rotate(-45deg);
+  }
+}
+
+@keyframes twist {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  28%,
+  36% {
+    transform: rotate(-7deg);
+  }
+  62%,
+  72% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Il «clic» si sente quando la rotella si ferma. */
+@keyframes click {
+  0%,
+  27%,
+  40%,
+  61%,
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  30%,
+  65% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brow {
+  0%,
+  26%,
+  40%,
+  60%,
+  76%,
+  100% {
+    transform: translateY(0);
+  }
+  31%,
+  66% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.empty-state {
+  padding: var(--space-4) var(--space-5);
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-title {
+  margin-bottom: var(--space-2) !important;
+  font-size: 1.125rem;
+  font-weight: 900;
+}

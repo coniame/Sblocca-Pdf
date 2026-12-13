@@ -82,7 +82,7 @@ function toSegment(items: PdfTextItem[]): Segment | null {
 
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean === '') return null;
-  return { text: clean, left, right, y: items[0].y, size };
+  return { text: clean, left, right, y: items[0]?.y ?? 0, size };
 }
 
 /** Margini del testo principale della pagina. */
@@ -117,15 +117,16 @@ export function findBodyColumn(segments: readonly Segment[]): BodyColumn | null 
   }
 
   const aligned = textual.filter((s) => Math.abs(s.left - left) <= 4).map((s) => s.right).sort((a, b) => a - b);
-  const right = aligned[Math.min(aligned.length - 1, Math.floor(aligned.length * 0.9))];
+  // `aligned` contiene almeno la riga che ha dato il margine sinistro.
+  const right = aligned[Math.min(aligned.length - 1, Math.floor(aligned.length * 0.9))] ?? left;
 
   const ys = [...new Set(textual.map((s) => Math.round(s.y * 10) / 10))].sort((a, b) => b - a);
   const gaps = ys
     .slice(1)
-    .map((y, i) => ys[i] - y)
+    .map((y, i) => (ys[i] ?? y) - y)
     .filter((g) => g > 0)
     .sort((a, b) => a - b);
-  const lineGap = gaps.length > 0 ? gaps[Math.floor(gaps.length / 2)] : 12;
+  const lineGap = gaps[Math.floor(gaps.length / 2)] ?? 12;
 
   return { left, right, lineGap };
 }
